@@ -343,6 +343,35 @@ def half_turn_square_symmetry(a_support, b_support):
     return False
 
 
+def support_pair_stabilizer(a_support, b_support):
+    occupied = a_support | b_support
+    pivot = min(a_support)
+    for multiplier in range(1, 64, 2):
+        for target in occupied:
+            offset = (target - multiplier * pivot) % 64
+            image_a = {(multiplier * i + offset) % 64 for i in a_support}
+            if image_a != a_support and image_a != b_support:
+                continue
+            image_b = {(multiplier * i + offset) % 64 for i in b_support}
+            if image_a | image_b == occupied:
+                yield multiplier, offset
+
+
+def compatible_stabilizer_orbit(support, stabilizer):
+    second = None
+    for multiplier, offset in stabilizer:
+        image = {(multiplier * i + offset) % 64 for i in support}
+        if image == support:
+            continue
+        if second is None:
+            if len(image & support) > 2:
+                return False
+            second = image
+        elif image != second:
+            return False
+    return True
+
+
 def antipodally_closed(support):
     return all((i + 32) % 64 in support for i in support)
 
@@ -714,7 +743,12 @@ def main():
         if closed_pair:
             occupied_by_parity = [sum(i % 2 == parity for i in a | b) for parity in range(2)]
             symmetry_excluded |= min(occupied_by_parity) > 2
+        stabilizer = tuple(support_pair_stabilizer(a, b)) if survivors else ()
+        if (33, 0) in stabilizer and (33, 32) in stabilizer:
+            symmetry_excluded = True
         for c in sorted(survivors) if not symmetry_excluded else ():
+            if not compatible_stabilizer_orbit(set(c), stabilizer):
+                continue
             if closed_pair and len({i % 2 for i in c}) != 1:
                 continue
             for multiplier in range(1, 32, 2):
