@@ -273,17 +273,32 @@ def fixed_pair_fibers(a_support, b_support, values, p, anchor, *, rank_only=Fals
 
 
 def cyclic_gap_parity(a_support, b_support, c_support):
-    # Work in the cyclic word of occupied sites, independent of grid spacing.
+    # A slot is the open arc following an occupied site in the cyclic word.
     word = sorted((i, color) for color, support in
                   enumerate((a_support, b_support, c_support)) for i in support)
-    for color, allowed in enumerate(({1}, {1}, {0, 2})):
+    gaps = []
+    for color in range(3):
         positions = [j for j, (_, c) in enumerate(word) if c == color]
         successors = positions[1:] + [positions[0] + len(word)]
-        count = sum((end - start - 1) % 2 for start, end in zip(positions, successors))
-        if count not in allowed:
-            return False
-    return True
+        gaps.append([
+            {j % len(word) for j in range(start, end)}
+            for start, end in zip(positions, successors)
+        ])
+    odd_a, odd_b, odd_c = (
+        [gap for gap in color_gaps if len(gap) % 2 == 0] for color_gaps in gaps
+    )
+    if len(odd_a) != 1 or len(odd_b) != 1:
+        return False
 
+    a_gap = odd_a[0]
+    b_gap = odd_b[0]
+    if not odd_c:
+        return any(gap & a_gap and gap & b_gap for gap in gaps[2])
+    if len(odd_c) != 2:
+        return False
+    first, second = odd_c
+    return bool((first & a_gap and second & b_gap) or
+                (second & a_gap and first & b_gap))
 
 
 def cyclotomic_root(exponent):
