@@ -2756,6 +2756,98 @@ theorem first_sponsor_contradiction_of_triple_ledger {I : Type*}
     exact hq'
   · simpa [hcount, hcard, hn] using hu
 
+open ProximityGap.IncidenceAffineLines in
+set_option maxHeartbeats 1500000 in
+/-- The reciprocal-locator surplus excludes a canonical collection of
+\(2^{30}+1\) polynomial heads at error radius 223512374. -/
+theorem first_sponsor_locator_excludes_polynomial_bad_family {I X F K : Type}
+    [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X]
+    [Field F] [Field K] [DecidableEq F]
+    (f : F[X] →+* K) (hf : Function.Injective f) (z : X ↪ F)
+    (C : Submodule F (X → F)) (u v : X → F) (γ : I ↪ F)
+    (w : I → F[X]) (E : I → Finset X)
+    (hb : Fintype.card I = 1073741825) (hn : Fintype.card X = 1073741824)
+    (hw : ∀ i, (w i).natDegree ≤ 536870911)
+    (hwC : ∀ i, (fun x => (w i).eval (z x)) ∈ C)
+    (hE : ∀ i, (E i).card ≤ 223512374)
+    (hexact : ∀ i x, x ∈ E i ↔ (w i).eval (z x) ≠ u x + γ i * v x)
+    (hno : ∀ i, ¬ ∃ U ∈ C, ∃ V ∈ C, ∀ x ∉ E i, U x = u x ∧ V x = v x)
+    (hdistance : ∀ y ∈ C, ∀ B : Finset X, B.card < 536870913 →
+      (∀ x ∉ B, y x = 0) → y = 0) : False := by
+  classical
+  let W : I → X → F := fun i x => (w i).eval (z x)
+  let T : I → Finset X := fun i => (Finset.univ : Finset X) \ E i
+  have hag (i : I) (x : X) (hx : x ∉ E i) : W i x = u x + γ i * v x := by
+    by_contra h
+    exact hx ((hexact i x).mpr h)
+  have hcap (U V : X → F) :
+      (@Finset.filter I (OnLine γ W U V) (Classical.decPred _) Finset.univ).card ≤ 3 := by
+    let A : I → Finset X := fun i => (E i)ᶜ
+    refine ProximityGap.IncidenceConstantLineCap.bad_witness_line_cap_three γ W γ.injective
+      Finset.univ C 536870912 223512374 ?_ (by decide) ?_ A u v
+      (fun i _ => hwC i) ?_ ?_ ?_ U V
+    · simpa only [Finset.card_univ, hb] using
+        (show 223512374 + 1 < 1073741825 by decide)
+    · rintro y hy ⟨B, hB, hzero⟩
+      exact hdistance y hy B (by omega) hzero
+    · intro i _
+      simpa only [A, compl_compl] using hE i
+    · intro i _ x hx
+      exact hag i x (Finset.mem_compl.mp hx)
+    · intro i _ h
+      obtain ⟨U', hU', V', hV', hUV⟩ := h
+      exact hno i ⟨U', hU', V', hV', fun x hx => hUV x (Finset.mem_compl.mpr hx)⟩
+  let pairs := (Finset.univ : Finset (I × I)).filter (fun p => p.1 ≠ p.2)
+  let triples := (pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)
+  let bad := fun p : (I × I) × I => CollinearTriple γ W p.1.1 p.1.2 p.2
+  let errors := fun p : (I × I) × I => ((E p.1.1 ∪ E p.1.2) ∪ E p.2).card
+  let agreements := fun p : (I × I) × I => ((T p.1.1 ∩ T p.1.2) ∩ T p.2).card
+  have hpair {p : I × I} (hp : p ∈ pairs) : p.1 ≠ p.2 :=
+    (Finset.mem_filter.mp hp).2
+  have hdistinct {p : (I × I) × I} (hp : p ∈ triples) :
+      p.1.1 ≠ p.1.2 ∧ p.1.1 ≠ p.2 ∧ p.1.2 ≠ p.2 := by
+    have h := Finset.mem_filter.mp hp
+    exact ⟨hpair (Finset.mem_product.mp h.1).1, h.2.1.symm, h.2.2.symm⟩
+  have hcard : pairs.card = 1073741825 * 1073741824 := by
+    simpa [pairs, hb] using (locator_ordered_pair_card (I := I))
+  have hmean := first_sponsor_mean_union_of_three_head_cap C u v γ W E hb hn
+    γ.injective hwC hE hag hcap hdistance
+  refine first_sponsor_contradiction_of_triple_ledger pairs
+    (fun p => ((E p.1 ∪ E p.2).card : ℚ)) errors agreements bad hb hcard
+    (fun _ hp => hpair hp) hmean ?_ ?_ ?_ ?_ ?_
+  · intro p hp
+    exact first_sponsor_pair_surplus_of_polynomial_heads f hf z C u v γ w E
+      hb hn hw hwC hE hexact hcap hdistance p.1 p.2 (hpair hp)
+  · intro p _
+    exact (locator_triple_agreement_partition (E p.1.1) (E p.1.2) (E p.2)).trans hn
+  · change (triples.filter bad).card ≤ _
+    rw [← hb]
+    refine locator_triple_card_le_twice_of_unique_other_heads _ ?_ ?_
+    · intro p hp
+      exact (hdistinct (Finset.mem_filter.mp hp).1).2.2
+    · rintro ⟨⟨a, b⟩, c⟩ hp ⟨⟨d, e⟩, g⟩ hq had
+      change a = d at had
+      subst d
+      have hp' := Finset.mem_filter.mp hp
+      have hq' := Finset.mem_filter.mp hq
+      obtain ⟨hab, hac, hbc⟩ := hdistinct hp'.1
+      obtain ⟨hae, hag', heg⟩ := hdistinct hq'.1
+      exact ProximityGap.RichPencilDisjoint.other_heads_eq_of_collinear_triples
+        C u v γ W Finset.univ E 536870913 223512374 a b c e g γ.injective (by decide)
+        (Finset.mem_univ _) (Finset.mem_univ _) (Finset.mem_univ _)
+        (Finset.mem_univ _) (Finset.mem_univ _) hab hac hbc hae hag' heg
+        hp'.2 hq'.2 (fun i _ => hwC i) (fun i _ => hag i)
+        (fun i _ => hE i) hcap hdistance
+  · intro p hp hbad
+    let A : I → Finset X := fun i => (E i)ᶜ
+    have hA (i : I) (x : X) (hx : x ∈ A i) : W i x = u x + γ i • v x :=
+      hag i x (Finset.mem_compl.mp hx)
+    have h := error_union_gt_of_noncollinear γ W γ.injective C 536870912
+      (fun y hy ⟨B, hB, hzero⟩ => hdistance y hy B (by omega) hzero)
+      A u v (hdistinct hp).1 (hwC _) (hwC _) (hwC _) (hA _) (hA _) (hA _) hbad
+    simpa only [A, compl_compl] using h
+  · exact first_sponsor_distinct_agreement_lower_of_error_budget E hb hn hE
+
 end ProximityGap.MinimumSupportHeadPlane
 
 #print axioms ProximityGap.MinimumSupportHeadPlane.residual_on_minimum_support
@@ -2846,3 +2938,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_delete_three_exceptional_completions
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_delete_three_collinear_completions
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_pair_surplus_of_polynomial_heads
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_excludes_polynomial_bad_family

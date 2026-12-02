@@ -1,7 +1,7 @@
 name: Multi-line relation rank and shortening
 on:
   push:
-    branches: [research/multiline-relation-shortening]
+    branches: [research/multiline-relation-shortening, research/first-sponsor-locator-assembly]
   pull_request:
     paths:
       - ArkLib/Research/ProximityGap/Frontier/_IncidenceDistinctTripleMoment.lean
