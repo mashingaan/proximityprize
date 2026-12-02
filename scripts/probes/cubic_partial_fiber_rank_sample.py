@@ -272,6 +272,35 @@ def fixed_pair_fibers(a_support, b_support, values, p, anchor, *, rank_only=Fals
     return fibers
 
 
+def mixed_pair_middle_fibers(a_support, c_support, values, p):
+    """Enumerate the rank candidates for B with A and C prescribed."""
+    heights = {}
+    for i in sorted(set(range(len(values))) - a_support - c_support):
+        x = values[i]
+        a = prod((x - values[j]) % p for j in a_support) % p
+        c = prod((x - values[j]) % p for j in c_support) % p
+        heights[i] = c * pow(a, -1, p) % p
+
+    available = list(heights)
+    blocks = [available[i::13] for i in range(13)]
+    seen = set()
+    fibers = set()
+    for block in blocks:
+        for i, j in combinations(block, 2):
+            dx = (values[j] - values[i]) % p
+            slope = (heights[j] - heights[i]) * pow(dx, -1, p) % p
+            intercept = (heights[i] - slope * values[i]) % p
+            if (slope, intercept) in seen:
+                continue
+            seen.add((slope, intercept))
+            hits = [
+                k for k, height in heights.items()
+                if (slope * values[k] + intercept) % p == height
+            ]
+            fibers.update(combinations(hits, 14))
+    return fibers
+
+
 def cyclic_gap_parity(a_support, b_support, c_support):
     # A slot is the open arc following an occupied site in the cyclic word.
     word = sorted((i, color) for color, support in
@@ -440,6 +469,12 @@ def main():
             answers = fixed_pair_fibers(a, b, values, p, anchor=0)
             rank_candidates = fixed_pair_fibers(a, b, values, p, anchor=0, rank_only=True)
             assert answers <= rank_candidates
+            for c in rank_candidates:
+                middle = mixed_pair_middle_fibers(a, set(c), values, p)
+                assert tuple(sorted(b)) in middle
+                assert len(middle) in {1, 2, 15, 16, 30}
+            test_c = set(sorted(set(range(64)) - a - b)[:15])
+            assert len(mixed_pair_middle_fibers(a, test_c, values, p)) in {0, 1, 2, 15, 16, 30}
             support_pairs[label] = (a, b)
             survivors = modular_survivors.setdefault(label, rank_candidates.copy())
             survivors.intersection_update(rank_candidates)

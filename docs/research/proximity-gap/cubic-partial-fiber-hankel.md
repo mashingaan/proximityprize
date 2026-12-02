@@ -262,6 +262,14 @@ then equals \(U(x)\). Sites with \(r(x)=r_0\) besides the anchor are excluded by
 
 The probe now uses the same block covering on the surviving sites and solves each candidate line by two-point interpolation. It can reject a fixed pair immediately when fewer than 15 distinct values of \(r\) occur on the available sites. The bound of two is deterministic and covers the named fields as well as characteristic zero.
 
+### Mixed-pair degree and intersection bounds
+
+Fix a 14-point \(A\) and a 15-point \(C\). On the 35 sites outside \(A\cup C\), consider the graph of \(C(x)/A(x)\). A missing \(B\) consists of 14 hits of an affine line \(U(x)\), since \(AU-BV=C\). Conversely, any 14 distinct hits give a locator \(B\) dividing \(AU-C\); the quotient \(V\) has degree at most one. This describes exactly the polynomial-identity candidates, and the signed-fiber verifier imposes the remaining support and coprimality conditions.
+
+Two distinct affine lines intersect at at most one site. Three lines with 14 hits each would use at least 39 sites, exceeding the available 35. A single line supplies at most one genuine support \(B\): if it has 15 hits, no 14-subset can be the exact fiber. In the rank-only problem such a line yields all 15 subsets of size 14. Consequently there are at most two genuine choices of \(B\), and any two intersect in at most one site. This holds over both named fields and in characteristic zero, without fixing an anchor. Together with the same-size pair bound, every pair of prescribed supports has codegree at most two in the family of genuine triples.
+
+The mixed-pair search partitions the 35 available sites into 13 blocks, yielding at most 31 pairs to interpolate. Every 14-site support has two points in one block. The probe checks the reverse implication on all anchored modular rank candidates: starting from \(A,C\), the mixed-pair search must recover the original \(B\).
+
 ### A cyclic gap condition in characteristic zero
 
 Consider a reduced complex realization \(AU-BV=C\) on the unit circle with disjoint supports of sizes \(14,14,15\). For each color, call the open arcs between consecutive sites of that color its gaps. Count only the occupied sites of the other two colors in each gap. Then \(A\) and \(B\) each have exactly one gap with an odd count, and \(C\) has at most two such gaps. This condition depends only on the cyclic word of 43 occupied sites and can be imposed before constructing the grid locators.
