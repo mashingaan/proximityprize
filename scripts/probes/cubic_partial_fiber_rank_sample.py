@@ -313,11 +313,13 @@ def cyclic_gap_parity(a_support, b_support, c_support):
                             completed.append(0)
                         elif j == v_slot:
                             completed.append(1)
+                    positions = [[], [], []]
+                    for i, color in enumerate(completed):
+                        positions[color].append(i)
                     if all(
                         (end - start) % 2 == 1
-                        for color in range(3)
-                        for positions in [[i for i, c in enumerate(completed) if c == color]]
-                        for start, end in zip(positions, positions[1:] + [positions[0] + len(completed)])
+                        for sites in positions
+                        for start, end in zip(sites, sites[1:] + [sites[0] + len(completed)])
                     ):
                         return True
     return False
