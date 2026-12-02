@@ -221,4 +221,10 @@ Use the singleton rows in the linear system, but leave their quotient coordinate
 
 Summing the linear row count over the 64 reflections gives \(\sum_S \binom{|S|}{2}+|S|\) for the three colors. Every unordered same-color pair \(x,z\) appears at precisely the reflection with \(a=xz\), and every occupied singleton \(x\) appears once, at \(a=x^2\). For \((14,14,15)\) this is 330 rows in total. The count alone does not ensure rank five on one reflection.
 
+### Inconsistency below rank five
+
+Write the matrix as \([M\mid b]\) with four defect-norm columns in \(M\). A necessary condition is \(\operatorname{rank}[M\mid b]=\operatorname{rank}M\), since a realizing vector must have \(w\ne0\) and can thus be rescaled to solve \(M z=-b\). In row elimination ordered with the \(w\) column last, a pivot in that last column excludes the support independently of the total rank. Rank five is just one way this can occur.
+
+For example, three occupied monochromatic or fixed orbits of color \(A\) already give a three-row obstruction if the three pairs \((y,R_C(y)/R_B(y))\) are not collinear. This detects a nonzero final-column pivot using only rows for a single color. The symmetric test uses \((y,R_C(y)/R_A(y))\) on color \(B\). For any reflection with at least six rows, either it has at least three rows of some color, or it has two rows of every color. In the latter case the two \(A\) rows fix the affine defect norm for \(Q\), and the two \(B\) rows fix the affine defect norm for \(P\), so any further constraint can only reject that unique normalized candidate. The total of 330 reflection rows forces at least one reflection with at least six.
+
 [Project cubic-benefit report](https://github.com/SlopDotCash/proximityprize/blob/main/docs/research/proximity-gap/surveys/2026-11-29-cubic-benefit-char0.md)

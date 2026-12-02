@@ -30,7 +30,7 @@ def partitions(values, p):
         yield partners, [(x + values[i]) % p for x, i in zip(values, partners)]
 
 
-def rank(rows, p):
+def quotient_status(rows, p):
     pivots = {}
     for row in rows:
         for i in range(len(row)):
@@ -42,7 +42,7 @@ def rank(rows, p):
                 break
             scale = row[i]
             row = [(a - scale * b) % p for a, b in zip(row, pivots[i])]
-    return len(pivots)
+    return len(pivots), 4 in pivots
 
 
 def quotient_rows(colors, partners, values, p):
@@ -66,8 +66,13 @@ def quotient_rows(colors, partners, values, p):
 
 
 def trial(p, tests, colors):
-    ranks = [rank(quotient_rows(colors, *test, p), p) for test in tests]
-    return ranks[0] == 5, max(ranks[1:]) == 5, max(ranks) >= 4
+    results = [quotient_status(quotient_rows(colors, *test, p), p) for test in tests]
+    return (
+        results[0][1],
+        any(excluded for _, excluded in results[1:]),
+        any(rank == 5 for rank, _ in results),
+        any(rank == 4 and not excluded for rank, excluded in results),
+    )
 
 
 def supports(rng, doubles=None):
@@ -94,6 +99,10 @@ def main():
             for partners, values in tests for j in range(64)
         )
         assert sum(partners[j] == j for partners, _ in tests for j in range(64)) == 64
+        assert quotient_status([[1, 0, 0, 0, 0], [1, 0, 0, 0, 1]], p) == (2, True)
+        assert quotient_status([[1, 0, 0, 0, 1], [1, 0, 0, 0, 1]], p) == (1, False)
+        assert quotient_status([[1, 0, 0, 0, 0], [1, 0, 0, 0, 1],
+                                [0, 1, 0, 0, 1]], p) == (3, True)
         # Three fibers of a fractional linear transform of X^8.
         known = [set(range(i, 64, 8)) for i in range(3)]
         assert not any(trial(p, tests, known)[:2])
@@ -102,10 +111,12 @@ def main():
             counts = Counter(trial(p, tests, supports(rng, doubles)) for _ in range(256))
             print(
                 f"p={p} doubles={doubles} n={sum(counts.values())} "
-                f"antipodal={sum(n for (a, _, _), n in counts.items() if a)} "
-                f"reflection={sum(n for (_, r, _), n in counts.items() if r)} "
-                f"either={sum(n for (a, r, _), n in counts.items() if a or r)} "
-                f"any_rank_at_least_four={sum(n for (_, _, k), n in counts.items() if k)}"
+                f"antipodal={sum(n for (a, _, _, _), n in counts.items() if a)} "
+                f"reflection={sum(n for (_, r, _, _), n in counts.items() if r)} "
+                f"either={sum(n for (a, r, _, _), n in counts.items() if a or r)} "
+                f"rank_five={sum(n for (_, _, f, _), n in counts.items() if f)} "
+                f"lower_rank_only={sum(n for (a, r, f, _), n in counts.items() if (a or r) and not f)} "
+                f"surviving_unique={sum(n for (a, r, _, u), n in counts.items() if u and not (a or r))}"
             )
 
 
