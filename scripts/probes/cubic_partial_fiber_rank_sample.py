@@ -5,7 +5,7 @@ Author: Mikhail Izhutkin (@mashingaan)
 
 import sys
 from collections import Counter
-from itertools import combinations
+from itertools import combinations, product
 from math import prod
 from random import Random
 
@@ -494,6 +494,41 @@ def antipodal_norm_census():
             print(f"normalized_pair={(a, b)} third_support={c} exact={verified}")
 
 
+def antipodal_signed_census():
+    p = 193
+    values = grid(p)
+    available = (0,) + tuple(range(1, 32, 2))
+    factors = {
+        i: tuple((values[i] - x) % p for x in values)
+        for j in available for i in (j, j + 32)
+    }
+    target = tuple(range(2, 32, 2))
+    checked = 0
+    survivors = 0
+    verified = 0
+    for lifts in product((0, 32), repeat=len(target) - 1):
+        c = (target[0],) + tuple(i + shift for i, shift in zip(target[1:], lifts))
+        levels = {}
+        for j in available:
+            plus = prod(factors[j][i] for i in c) % p
+            minus = prod(factors[j + 32][i] for i in c) % p
+            odd = (plus - minus) % p
+            key = (plus + minus) * values[j] * pow(odd, -1, p) % p if odd else None
+            levels.setdefault(key, []).append(j)
+        checked += 1
+        assert all(len(sites) <= 7 for sites in levels.values())
+        full_levels = [sites for sites in levels.values() if len(sites) == 7]
+        if len(full_levels) != 2:
+            continue
+        survivors += 1
+        a, b = [set(sites) | {i + 32 for i in sites} for sites in full_levels]
+        if cyclotomic_signed_fibers(a, b, set(c)):
+            verified += 1
+            print(f"exact_antipodal_triple={(sorted(a), sorted(b), sorted(c))}")
+    assert checked == 16384
+    print(f"p={p} signed_third_supports={checked} modular_survivors={survivors} exact={verified}")
+
+
 def main():
     quarter_a = set(range(7)) | set(range(32, 39))
     quarter_b = set(range(16, 23)) | set(range(48, 55))
@@ -590,6 +625,7 @@ def main():
 
 if __name__ == "__main__":
     if "--antipodal-census" in sys.argv[1:]:
+        antipodal_signed_census()
         antipodal_norm_census()
     else:
         main()
