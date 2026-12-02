@@ -272,6 +272,25 @@ def fixed_pair_fibers(a_support, b_support, values, p, anchor, *, rank_only=Fals
     return fibers
 
 
+def half_turn_square_symmetry(a_support, b_support):
+    """Check whether a cyclotomic symmetry preserving the pair squares to a half-turn."""
+    occupied = a_support | b_support
+    pivot = min(a_support)
+    for t in range(1, 64, 2):
+        if t * t % 64 != 1:
+            continue
+        for target in occupied:
+            b = (target - t * pivot) % 64
+            if (t + 1) * b % 64 != 32:
+                continue
+            image_a = {(t * j + b) % 64 for j in a_support}
+            image_b = {(t * j + b) % 64 for j in b_support}
+            if ((image_a, image_b) == (a_support, b_support)
+                    or (image_a, image_b) == (b_support, a_support)):
+                return True
+    return False
+
+
 def mixed_pair_middle_fibers(a_support, c_support, values, p):
     """Enumerate the rank candidates for B with A and C prescribed."""
     heights = {}
@@ -419,6 +438,9 @@ def cyclotomic_signed_fibers(a_support, b_support, c_support):
 
 
 def main():
+    quarter_a = set(range(7)) | set(range(32, 39))
+    quarter_b = set(range(16, 23)) | set(range(48, 55))
+    assert half_turn_square_symmetry(quarter_a, quarter_b)
     # The balanced periodic word remains completable after removing one A and one B.
     periodic = [set(range(i, 45, 3)) for i in range(3)]
     partial = (periodic[0] - {0}, periodic[1] - {1}, periodic[2])
@@ -487,7 +509,8 @@ def main():
     for label, survivors in modular_survivors.items():
         a, b = support_pairs[label]
         parity_survivors = []
-        for c in sorted(survivors):
+        symmetry_excluded = half_turn_square_symmetry(a, b)
+        for c in sorted(survivors) if not symmetry_excluded else ():
             for multiplier in range(1, 32, 2):
                 conjugate = [{multiplier * i % 64 for i in support} for support in (a, b, c)]
                 if not cyclic_gap_parity(*conjugate):
@@ -497,6 +520,7 @@ def main():
         verified = [c for c in parity_survivors if cyclotomic_signed_fibers(a, b, set(c))]
         print(
             f"fixed_pair={label} char_zero_rank_candidates={len(survivors)} "
+            f"half_turn_square={symmetry_excluded} "
             f"galois_parity_survivors={len(parity_survivors)} verified={verified}"
         )
 

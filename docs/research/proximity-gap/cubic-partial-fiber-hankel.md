@@ -306,6 +306,14 @@ The realization can be taken over \(K=\mathbb Q(\zeta_{64})\): the row entries l
 
 If an affine exponent symmetry \(j\mapsto tj+b\) preserves the unordered pair \(\{A,B\}\), it acts on the set of valid third supports. That set has size at most two by the projectivity agreement bound. In particular every symmetry of odd order fixes each such \(C\), and the square of every stabilizing symmetry fixes each \(C\). Hence if the orbits of this forced subgroup on available sites admit no union of size 15, the pair has no characteristic-zero realization. The orbit condition uses equality of the unordered pair because exchanging \(A,B\) preserves the fiber problem.
 
+### A symmetry obstruction for an entire support class
+
+Let the quarter-turn \(x\mapsto ix\) preserve the unordered pair \(\{A,B\}\). It permutes the at most two admissible third supports, so its square fixes each. The square is \(x\mapsto-x\), a fixed-point-free involution on the grid, and an invariant set must have even size. This contradicts \(|C|=15\). The argument uses field arithmetic only and holds over both named prime fields and over the complex numbers.
+
+This excludes exactly \(\binom{16}{7}2^6=732160\) unordered pairs with quarter-turn symmetry. The rotation cannot preserve either 14-set individually, since its grid orbits have size four. It must swap the two sets. The union fills seven of the sixteen four-cycles, and in each occupied cycle the two sets occupy alternating sites. There are two assignments in each of the seven cycles with global interchange counted only once.
+
+Over \(K\), the same obstruction applies whenever an affine exponent symmetry \(j\mapsto tj+b\) preserves the unordered pair and squares to the half-turn. The congruences are \(t^2=1\) and \((t+1)b=32\) modulo 64. The probe checks these conditions on modular survivors before exact lifting. This generalizes the rotational obstruction using the characteristic-zero Galois action.
+
 ### A sound modular exclusion test for characteristic zero
 
 Fix three supports by exponents, and let \(K=\mathbb Q(\zeta_{64})\). At any prime ideal over an odd prime \(p\equiv1\bmod64\), normalize a nonzero kernel vector \((U,V)\) by a coefficient of minimal valuation. The integral vector then reduces to a nonzero kernel vector for the same 15 rows on the reduced grid. The primitive root stays primitive since its 32nd power is \(-1\). The reduced grid locators are still coprime. Consequently the reduction has \(AU-BV\ne0\) by injectivity and degree exactly 15 by the distinct roots in \(C\). All 15 sites survive, even when the map itself loses degree after cancellation.
