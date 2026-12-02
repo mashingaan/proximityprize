@@ -293,12 +293,34 @@ def cyclic_gap_parity(a_support, b_support, c_support):
     a_gap = odd_a[0]
     b_gap = odd_b[0]
     if not odd_c:
-        return any(gap & a_gap and gap & b_gap for gap in gaps[2])
-    if len(odd_c) != 2:
+        gap_pairs = [(gap, gap) for gap in gaps[2]]
+    elif len(odd_c) == 2:
+        first, second = odd_c
+        gap_pairs = [(first, second), (second, first)]
+    else:
         return False
-    first, second = odd_c
-    return bool((first & a_gap and second & b_gap) or
-                (second & a_gap and first & b_gap))
+
+    for v_gap, u_gap in gap_pairs:
+        for v_slot in v_gap & a_gap:
+            for u_slot in u_gap & b_gap:
+                for order in ((0, 1), (1, 0)) if u_slot == v_slot else ((),):
+                    completed = []
+                    for j, (_, color) in enumerate(word):
+                        completed.append(color)
+                        if j == u_slot == v_slot:
+                            completed.extend(order)
+                        elif j == u_slot:
+                            completed.append(0)
+                        elif j == v_slot:
+                            completed.append(1)
+                    if all(
+                        (end - start) % 2 == 1
+                        for color in range(3)
+                        for positions in [[i for i, c in enumerate(completed) if c == color]]
+                        for start, end in zip(positions, positions[1:] + [positions[0] + len(completed)])
+                    ):
+                        return True
+    return False
 
 
 def cyclotomic_root(exponent):
