@@ -262,4 +262,14 @@ then equals \(U(x)\). Sites with \(r(x)=r_0\) besides the anchor are excluded by
 
 The probe now uses the same block covering on the surviving sites and solves each candidate line by two-point interpolation. It can reject a fixed pair immediately when fewer than 15 distinct values of \(r\) occur on the available sites. The bound of two is deterministic and covers the named fields as well as characteristic zero.
 
+### A cyclic gap condition in characteristic zero
+
+Consider a reduced complex realization \(AU-BV=C\) on the unit circle with disjoint supports of sizes \(14,14,15\). For each color, call the open arcs between consecutive sites of that color its gaps. Count only the occupied sites of the other two colors in each gap. Then \(A\) and \(B\) each have exactly one gap with an odd count, and \(C\) has at most two such gaps. This condition depends only on the cyclic word of 43 occupied sites and can be imposed before constructing the grid locators.
+
+For a locator \(D\) with root arguments \(\phi_j\), \(D(e^{it})\) is a constant of modulus \(2^{\deg D}\) times \(e^{it\deg D/2}\prod_j\sin((t-\phi_j)/2)\). Thus \(e^{-it/2}C(e^{it})/B(e^{it})\), after division by a fixed phase, is real, with a sign change at each root of \(B\) or \(C\). At every site of \(A\) the identity gives \(C/B=-V\). In the same phase convention, the imaginary part of \(e^{-it/2}V(e^{it})\) is a real linear combination of \(\cos(t/2)\) and \(\sin(t/2)\) which vanishes at two distinct sites of \(A\). Those evaluation rows are independent, so the imaginary part vanishes identically. The real part is a nonzero combination of the same two functions and has exactly one zero on a full turn. It is nonzero at the endpoints of every \(A\)-gap. Comparing signs along each gap (using a continuous lift of its arguments, including the wraparound gap) shows that the unique odd gap of \(A\) contains this zero. At sites of \(B\), the identity \(C/A=U\) gives the same conclusion for \(B\).
+
+This argument also gives one unit-circle root for each of \(U,V\). On the sites of \(C\), the ratio \(A/B=V/U\) compares two real functions after a fixed phase normalization. The ratio \(A/B\) changes sign at each site of \(A\) or \(B\), while \(V/U\) changes sign only at its unit-circle zero and pole. Neither is zero or undefined at a site of \(C\). Hence an odd \(C\)-gap must contain exactly one of those two points. This proves the claimed bound, with two odd gaps when the zero and pole are in different \(C\)-gaps, and zero otherwise.
+
+The argument applies to the complex cyclotomic realization. It does not impose an order on the named finite fields.
+
 [Project cubic-benefit report](https://github.com/SlopDotCash/proximityprize/blob/main/docs/research/proximity-gap/surveys/2026-11-29-cubic-benefit-char0.md)
