@@ -272,8 +272,75 @@ def fixed_pair_fibers(a_support, b_support, values, p, anchor, *, rank_only=Fals
     return fibers
 
 
+def cyclotomic_root(exponent):
+    exponent %= 64
+    return tuple((1 if exponent < 32 else -1) if i == exponent % 32 else 0 for i in range(32))
+
+
+def cyclotomic_mul(a, b):
+    result = [0] * 32
+    for i, x in enumerate(a):
+        if not x:
+            continue
+        for j, y in enumerate(b):
+            if i + j < 32:
+                result[i + j] += x * y
+            else:
+                result[i + j - 32] -= x * y
+    return tuple(result)
+
+
+def cyclotomic_signed_fibers(a_support, b_support, c_support):
+    """Check a full (14, 14, 15) support triple over Q(zeta_64)."""
+    roots = [cyclotomic_root(i) for i in range(64)]
+
+    def locator_at(support, i):
+        value = roots[0]
+        for j in support:
+            factor = tuple(x - y for x, y in zip(roots[i], roots[j]))
+            value = cyclotomic_mul(value, factor)
+        return value
+
+    def row(i):
+        a = locator_at(a_support, i)
+        b = tuple(-x for x in locator_at(b_support, i))
+        return a, cyclotomic_mul(roots[i], a), b, cyclotomic_mul(roots[i], b)
+
+    rows = [row(i) for i in sorted(c_support)[:3]]
+    coefficients = []
+    for omit in range(4):
+        cols = [i for i in range(4) if i != omit]
+        determinant = [0] * 32
+        for i in range(3):
+            j, k = (i + 1) % 3, (i + 2) % 3
+            forward = cyclotomic_mul(rows[1][cols[j]], rows[2][cols[k]])
+            backward = cyclotomic_mul(rows[1][cols[k]], rows[2][cols[j]])
+            minor = tuple(a - b for a, b in zip(forward, backward))
+            term = cyclotomic_mul(rows[0][cols[i]], minor)
+            determinant = [a + (-1) ** omit * b for a, b in zip(determinant, term)]
+        coefficients.append(tuple(determinant))
+    u0, u1, v0, v1 = coefficients
+    if cyclotomic_mul(u0, v1) == cyclotomic_mul(u1, v0):
+        return False
+
+    for i, x in enumerate(roots):
+        u = tuple(a + b for a, b in zip(u0, cyclotomic_mul(x, u1)))
+        v = tuple(a + b for a, b in zip(v0, cyclotomic_mul(x, v1)))
+        au = cyclotomic_mul(locator_at(a_support, i), u)
+        bv = cyclotomic_mul(locator_at(b_support, i), v)
+        if (not any(au)) != (i in a_support) or (not any(bv)) != (i in b_support):
+            return False
+        if (au == bv) != (i in c_support):
+            return False
+    return True
+
+
+
 def main():
+    assert cyclotomic_mul(cyclotomic_root(31), cyclotomic_root(1)) == cyclotomic_root(32)
+    assert cyclotomic_mul(cyclotomic_root(63), cyclotomic_root(1)) == cyclotomic_root(0)
     modular_survivors = {}
+    support_pairs = {}
     for p in PRIMES:
         values = grid(p)
         tests = list(partitions(values, p))
@@ -315,7 +382,9 @@ def main():
             answers = fixed_pair_fibers(a, b, values, p, anchor=0)
             rank_candidates = fixed_pair_fibers(a, b, values, p, anchor=0, rank_only=True)
             assert answers <= rank_candidates
-            modular_survivors.setdefault(label, rank_candidates.copy()).intersection_update(rank_candidates)
+            support_pairs[label] = (a, b)
+            survivors = modular_survivors.setdefault(label, rank_candidates.copy())
+            survivors.intersection_update(rank_candidates)
             print(
                 f"p={p} fixed_pair={label} anchored_third_fibers={sorted(answers)} "
                 f"rank_candidates={len(rank_candidates)}"
@@ -323,7 +392,9 @@ def main():
 
 
     for label, survivors in modular_survivors.items():
-        print(f"fixed_pair={label} char_zero_rank_candidates={len(survivors)}")
+        a, b = support_pairs[label]
+        verified = [c for c in sorted(survivors) if cyclotomic_signed_fibers(a, b, set(c))]
+        print(f"fixed_pair={label} char_zero_rank_candidates={len(survivors)} verified={verified}")
 
 
 if __name__ == "__main__":
