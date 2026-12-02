@@ -250,4 +250,16 @@ In fact every three distinct points of \(C\) give rank three. Divide the three r
 
 After anchoring, partition the remaining 35 available sites into nine triples and four pairs. The 14 non-anchor roots occupy 13 blocks, so some within-block pair is contained in the third support. That pair and the anchor recover the realization. Only \(9\cdot3+4=31\) systems need to be solved for each fixed \(A,B\). The signed-fiber verifier still checks every recovered candidate on the whole grid.
 
+### At most two third fibers for any fixed first two supports
+
+Fix \(A,B\) and set \(r=A/B\) on the 36 available sites. Each admissible third support corresponds to a nonconstant fractional linear function \(V/U\) agreeing with \(r\) on its 15 sites. Two distinct such functions agree at at most two available sites where both are defined, by cross multiplication and the degree-two root bound. A given function determines its support exactly: the nonzero polynomial \(AU-BV\) already has degree at most 15. Therefore three distinct third supports would use at least \(3\cdot15-3\cdot2=39\) sites. Only 36 are available, so there are at most two third supports even before anchoring.
+
+At an anchor \(x_0\) put \(r_0=r(x_0)\). For a candidate function through \((x_0,r_0)\), the affine polynomial \(V-r_0U\) is a nonzero scalar multiple of \(x-x_0\). Rescale \(U,V\) to make that scalar one. At any other hit the transformed height
+\[
+h(x)=\frac{x-x_0}{r(x)-r_0}
+\]
+then equals \(U(x)\). Sites with \(r(x)=r_0\) besides the anchor are excluded by injectivity. Conversely, an affine line \(h(x)=U(x)\) with \(U(x_0)\ne0\) defines an independent pair \(U,V=r_0U+x-x_0\). Each hit has \(U(x)\ne0\), since the transformed height is nonzero. A line with 14 hits reconstructs \(C\) and the existing signed-fiber verifier checks the realization.
+
+The probe now uses the same block covering on the surviving sites and solves each candidate line by two-point interpolation. It can reject a fixed pair immediately when fewer than 15 distinct values of \(r\) occur on the available sites. The bound of two is deterministic and covers the named fields as well as characteristic zero.
+
 [Project cubic-benefit report](https://github.com/SlopDotCash/proximityprize/blob/main/docs/research/proximity-gap/surveys/2026-11-29-cubic-benefit-char0.md)

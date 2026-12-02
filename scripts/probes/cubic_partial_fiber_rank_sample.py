@@ -225,33 +225,40 @@ def fixed_pair_fibers(a_support, b_support, values, p, anchor):
     available = sorted(set(range(len(values))) - a_support - b_support)
     if anchor not in available:
         raise ValueError("The third-fiber anchor must lie outside the first two fibers")
-    rows = {}
+    ratios = {}
     for i in available:
         x = values[i]
         a = prod((x - values[j]) % p for j in a_support) % p
         b = prod((x - values[j]) % p for j in b_support) % p
-        rows[i] = [a, x * a % p, -b % p, -x * b % p]
+        ratios[i] = a * pow(b, -1, p) % p
+    if len(set(ratios.values())) < 15:
+        return set()
+
+    x0 = values[anchor]
+    r0 = ratios[anchor]
+    heights = {
+        i: (values[i] - x0) * pow((r - r0) % p, -1, p) % p
+        for i, r in ratios.items() if r != r0
+    }
+    if len(heights) < 14:
+        return set()
+
     seen = set()
     fibers = set()
-    remaining = [i for i in available if i != anchor]
     # The 14 non-anchor roots must put two points in one of 13 blocks.
+    remaining = list(heights)
     blocks = [remaining[i::13] for i in range(13)]
     for i, j in (pair for block in blocks for pair in combinations(block, 2)):
-        pivots = quotient_pivots([rows[anchor], rows[i], rows[j]], p)
-        if len(pivots) != 3:
+        slope = (heights[j] - heights[i]) * pow((values[j] - values[i]) % p, -1, p) % p
+        intercept = (heights[i] - slope * values[i]) % p
+        if (slope * x0 + intercept) % p == 0 or (slope, intercept) in seen:
             continue
-        solution = [int(i not in pivots) for i in range(4)]
-        for pivot in sorted(pivots, reverse=True):
-            solution[pivot] = -sum(
-                pivots[pivot][k] * solution[k] for k in range(pivot + 1, 4)
-            ) % p
-        key = tuple(solution)
-        if key in seen:
-            continue
-        seen.add(key)
-        c_support = {
-            k for k in available if sum(a * b for a, b in zip(rows[k], solution)) % p == 0
-        }
+        seen.add((slope, intercept))
+        c_support = {anchor}
+        c_support.update(
+            k for k, height in heights.items()
+            if (slope * values[k] + intercept) % p == height
+        )
         colors = [a_support, b_support, c_support]
         if len(c_support) == 15 and signed_fibers(colors, values, p) == colors:
             fibers.add(tuple(sorted(c_support)))
