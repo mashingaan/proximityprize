@@ -314,6 +314,18 @@ This excludes exactly \(\binom{16}{7}2^6=732160\) unordered pairs with quarter-t
 
 Over \(K\), the same obstruction applies whenever an affine exponent symmetry \(j\mapsto tj+b\) preserves the unordered pair and squares to the half-turn. The congruences are \(t^2=1\) and \((t+1)b=32\) modulo 64. The probe checks these conditions on modular survivors before exact lifting. This generalizes the rotational obstruction using the characteristic-zero Galois action.
 
+### The antipodally closed case is confined to one exponent parity
+
+Suppose \(A\) and \(B\) are each unions of antipodal pairs in characteristic zero. The ratio \(A(x)/B(x)\) is even. It is injective on any genuine third support \(C\), so \(C\) contains no antipodal pair. In particular \(C\) and \(-C\) are disjoint, and the geometric half-turn gives two distinct valid third supports for the same pair \(A,B\). The codegree bound says these are the only two.
+
+Now apply the Galois automorphism \(\zeta_{64}\mapsto\zeta_{64}^{33}\). It fixes every even exponent and swaps the two points in each antipodal pair of odd exponents, so it preserves each of \(A,B\). If \(C\) used both exponent parities, its conjugate would share its even-exponent sites with \(C\) and its transformed odd-exponent sites with \(-C\). Since \(C\) and \(-C\) are disjoint, this would be a third valid support. Thus \(C\) lies entirely in one exponent parity.
+
+Each exponent parity contains 16 antipodal pairs, and \(C\) requires 15 of them. Consequently \(A\cup B\) occupies at most one antipodal pair of that parity. Of the \(\binom{32}{14}\binom{14}{7}/2=808983489600\) unordered antipodally closed disjoint pairs, at most
+\[
+\left(\binom{16}{14}+16\binom{16}{13}\right)\binom{14}{7}=31162560
+\]
+remain. The two cases have zero or one occupied antipodal pair in the parity containing \(C\). The parity is unique since the other parity has at least 13 occupied pairs. This excludes 808952327040 such pairs before any rank arithmetic. The probe also filters the actual modular survivors by the required single parity. The Galois step is specific to the characteristic-zero problem here.
+
 ### A sound modular exclusion test for characteristic zero
 
 Fix three supports by exponents, and let \(K=\mathbb Q(\zeta_{64})\). At any prime ideal over an odd prime \(p\equiv1\bmod64\), normalize a nonzero kernel vector \((U,V)\) by a coefficient of minimal valuation. The integral vector then reduces to a nonzero kernel vector for the same 15 rows on the reduced grid. The primitive root stays primitive since its 32nd power is \(-1\). The reduced grid locators are still coprime. Consequently the reduction has \(AU-BV\ne0\) by injectivity and degree exactly 15 by the distinct roots in \(C\). All 15 sites survive, even when the map itself loses degree after cancellation.

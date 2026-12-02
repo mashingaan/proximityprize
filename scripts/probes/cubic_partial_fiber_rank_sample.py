@@ -291,6 +291,10 @@ def half_turn_square_symmetry(a_support, b_support):
     return False
 
 
+def antipodally_closed(support):
+    return all((i + 32) % 64 in support for i in support)
+
+
 def mixed_pair_middle_fibers(a_support, c_support, values, p):
     """Enumerate the rank candidates for B with A and C prescribed."""
     heights = {}
@@ -510,7 +514,13 @@ def main():
         a, b = support_pairs[label]
         parity_survivors = []
         symmetry_excluded = half_turn_square_symmetry(a, b)
+        closed_pair = antipodally_closed(a) and antipodally_closed(b)
+        if closed_pair:
+            occupied_by_parity = [sum(i % 2 == parity for i in a | b) for parity in range(2)]
+            symmetry_excluded |= min(occupied_by_parity) > 2
         for c in sorted(survivors) if not symmetry_excluded else ():
+            if closed_pair and len({i % 2 for i in c}) != 1:
+                continue
             for multiplier in range(1, 32, 2):
                 conjugate = [{multiplier * i % 64 for i in support} for support in (a, b, c)]
                 if not cyclic_gap_parity(*conjugate):
@@ -520,7 +530,7 @@ def main():
         verified = [c for c in parity_survivors if cyclotomic_signed_fibers(a, b, set(c))]
         print(
             f"fixed_pair={label} char_zero_rank_candidates={len(survivors)} "
-            f"half_turn_square={symmetry_excluded} "
+            f"symmetry_excluded={symmetry_excluded} "
             f"galois_parity_survivors={len(parity_survivors)} verified={verified}"
         )
 
