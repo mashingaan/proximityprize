@@ -1,0 +1,224 @@
+# A Hankel criterion for three partial fibers on a dyadic grid
+
+Author: Mikhail Izhutkin (@mashingaan)
+
+Let \(K\) contain \(n\) distinct \(n\)-th roots of unity and let \(A,B,C\) be disjoint prescribed subsets of that grid. Write \(a,b,c\) for their sizes and \(A(X),B(X),C(X)\) for their monic locators. A rational map of degree at most \(m\) sending the sets to \(0,\infty,1\) requires a polynomial relation
+
+\[
+AU-BV=0\pmod{C},\qquad \deg U\le e=m-a,\quad \deg V\le d=m-b.
+\]
+
+Assume \(0\le e,d<c\). Denote by \(L\) the monic locator of the unused grid points, so \(ABCL=X^n-1\).
+
+## Elimination of one defect polynomial
+
+Define \(s_j=\sum_{x\in C}x^j A(x)/(B(x)C'(x))\) for \(0\le j\le c-d-2+e\). The relation has a nonzero pair exactly when \(H=(s_{j+i})_{0\le j\le c-d-2,\ 0\le i\le e}\) has a nonzero kernel. If there are no rows, there is no constraint on \(U\).
+
+The evaluations of degree-at-most-\(d\) polynomials on \(C\) are the kernel of the \(c-d-1\) checks \(\sum_{x\in C}x^j v_x/C'(x)=0\). The coefficient of degree \(c-1\) in Lagrange interpolation of \(X^j V(X)\) is zero, so each check vanishes on the evaluation space. The checks are independent by Vandermonde rank, and the dimensions agree. Substituting \(v_x=A(x)U(x)/B(x)\) gives \(H\). Interpolation recovers the unique \(V\) for each kernel vector, and \(U=0\) forces \(V=0\).
+
+Full column rank excludes the profile. For a surviving kernel vector, check coprimality of \(AU,BV\) and their maximum degree to certify a rational map realizing the prescribed points. Coprimality ensures that none is a base point. If exact fiber sizes are required, also test the unused grid points for additional zeros of \(AU\), \(BV\), or \(AU-BV\).
+
+## Complementary evaluations without individual divisions
+
+For the same range of \(j\),
+
+\[
+n s_j=-\sum_{x\in B}x^{j+1}A(x)^2L(x).
+\]
+
+Differentiating \(ABCL=X^n-1\) at \(x\in C\) gives \(A(x)B(x)C'(x)L(x)=n/x\). Thus \(n s_j\) is the sum on \(C\) of \(X^{j+1}A(X)^2L(X)\). This polynomial vanishes on \(A\) and on the unused points. Its degree is \(n+a-b-c+j+1\le n-1\), and its constant coefficient is zero. Its sum over the full grid is zero by the root-of-unity power sums. Subtracting the sum on \(B\) proves the formula. The unit \(n\) does not affect the rank, so the \(B\) representation needs only products, powers and additions in the ground field.
+
+## The first open benefit profile at length 64
+
+For the degree-\(15\) profile \((14,14,15)\), the full evaluation system has \(32\) unknown coefficients and \(43\) equations. Factoring \(A,B\) leaves four coefficients. Eliminating \(V\) leaves the \(13\times2\) matrix with rows \((s_j,s_{j+1})\) for \(0\le j\le12\).
+
+When \(s_0\ne0\), passage of this screen means \(s_j=s_0(s_1/s_0)^j\) for \(0\le j\le13\), by comparing each row with the first. When \(s_0=0\), passage means \(s_1=\cdots=s_{12}=0\), with \(s_{13}\) unrestricted. Any first nonzero \(s_i\) for \(1\le i\le12\) gives a nonzero minor on rows \(i-1,i\). Conversely, these two conditions give rank at most one.
+
+The project report identifies this profile as the remaining length-64 benefit case. The criterion applies over either named field and over the characteristic-zero cyclotomic field. This derivation leaves open whether every support choice fails the rank test. Lean formalization is pending.
+
+## Rotation exclusions for the exact \((14,14,15)\) profile
+
+Suppose \(f=P/Q\) is reduced of degree \(15\), and the three fibers have exactly \(14,14,15\) grid points. For a grid multiplier \(\omega\ne1\) and a permutation \(\pi\) of the three labels, let
+
+\[
+N_\pi(\omega)=\sum_{\lambda\in\{0,\infty,1\}}
+|\{x\in S_\lambda:\omega x\in S_{\pi(\lambda)}\}|.
+\]
+
+Then \(N_\pi(\omega)\le30\) for **every** permutation. Let \(M_\pi\) be the fractional linear transformation implementing \(\pi\). Cross multiplying \(f(\omega X)=M_\pi(f(X))\) gives a polynomial of degree at most \(30\), with a root at every counted grid point, including poles since the relation is projective. If the polynomial vanished identically, multiplication by \(\omega\) would biject the three exact grid fibers according to \(\pi\). In particular it would preserve the unique fiber of size \(15\). Every orbit of a nonidentity rotation of \(\mu_{64}\) has even size, so this is impossible.
+
+For \(\omega=-1\) and \(\pi=\mathrm{id}\), the bound improves to \(N_{\mathrm{id}}(-1)\le28\). The nonzero polynomial \(P(-X)Q(X)-P(X)Q(-X)\) is odd, has degree at most \(29\), and already vanishes at zero. Thus among the 32 antipodal pairs at most 14 can be monochromatic in the three prescribed fibers combined.
+
+In particular, if the two \(14\)-point fibers are antipodally closed, they use all 14 monochromatic pairs, and the \(15\)-point fiber must use 15 distinct antipodal pairs. The same implication has a direct shortening proof. The locators \(A,B\) of the two closed fibers are even. After factoring them out, the defect polynomials \(U,V\) have degree at most \(1\), and the odd cross product reduces to
+
+\[
+P(-X)Q(X)-P(X)Q(-X)
+=A(X)B(X)\big(U(-X)V(X)-U(X)V(-X)\big).
+\]
+
+The bracket is a nonzero scalar times \(X\). Its scalar is nonzero because proportional \(U,V\) would either leave a common factor or reduce the degree to \(14\). Thus a second point opposite any point of the third fiber is impossible. These filters use only degree and the action on the grid, so they apply over both named finite fields as well as over the complex numbers. They do not exclude supports satisfying the overlap limits.
+
+## Exact quotient test when both 14-point fibers are antipodally closed
+
+Work over any field \(K\) containing \(\mu_{64}\). Write \(Y=X^2\), and let \(A_0,B_0\) be the monic degree-seven locators of the disjoint squared images of the two closed fibers. The previous section shows that the third fiber has 15 distinct squared images outside those 14 points. Let \(L_0\) be the monic locator of the other three points in \(\mu_{32}\), and set
+
+\[
+G(Y)=\frac{Y^{32}-1}{A_0(Y) B_0(Y) L_0(Y)}.
+\]
+
+There is a reduced degree-15 map containing the two prescribed 14-point fibers and with precisely the specified squared third fiber if and only if
+
+\[
+G(Y)=Y q_1(Y)^2-q_0(Y)^2
+\]
+
+for independent \(q_0,q_1\) in the \(K\)-span of \(A_0,B_0\).
+
+**Necessity.** Factor \(P=A_0(X^2)(u_0+u_1X)\), \(Q=B_0(X^2)(v_0+v_1X)\). Then the monic third locator \(C(X)\) is a scalar multiple of \(P-Q\), and \(C(X)=q_0(X^2)+Xq_1(X^2)\). The coefficient vectors of \(q_0,q_1\) are independent since proportional defect factors of positive degree would give a common factor, and proportional constant factors would give degree at most \(14\). As \(C\) is monic of odd degree, \(-C(X)C(-X)=G(X^2)\), which gives the identity.
+
+**Sufficiency.** Define \(C(X)=q_0(X^2)+Xq_1(X^2)\) and write it as \(A_0(X^2)U(X)-B_0(X^2)V(X)\) with independent linear or constant \(U,V\). Every root of \(G\) has two lifts on the original grid, and the factorization \(-C(X)C(-X)=G(X^2)\) forces precisely one of the two lifts to be a root of \(C\), since \(G\) is squarefree. No lift above \(A_0\) or \(B_0\) is a root of \(C\). In particular \(V\) is nonzero at the roots of \(A_0(X^2)\), and \(U\) is nonzero at the roots of \(B_0(X^2)\). Independence of \(U,V\) rules out a common root of the two defects. Thus the rational map is reduced and has degree \(15\), as \(G\) has degree \(15\). If its two grid fibers at \(0,\infty\) acquire additional points from \(U,V\), discard it for the exact \((14,14,15)\) profile. Equivalently, test separately that \(U,V\) have no roots in \(\mu_{64}\) outside their own prescribed fibers. This last test is part of the exact-profile criterion.
+
+**Unique linear certificate.** First express \(G\) as
+
+\[
+G=A_0^2(\alpha_1Y+\alpha_0)+A_0B_0(\beta_1Y+\beta_0)+B_0^2(\gamma_1Y+\gamma_0).
+\]
+
+The six columns are independent. If a nonzero relation existed, division by \(B_0^2\) would give \(Y h_1(R)+h_0(R)=0\) for \(R=A_0/B_0\) of degree \(7\) and quadratics \(h_0,h_1\). If \(h_1\ne0\), this expresses \(Y\) as a rational function of the degree-seven map \(R\), contradicting multiplicativity of degrees. If \(h_1=0\), then \(h_0(R)=0\) forces \(h_0=0\). Therefore a candidate quotient support requires only a linear solve with six columns, followed by checking that the coefficient triples for \(Y\) and \(-1\) are squares of two independent linear forms in \(A_0,B_0\). This last check is rank one of each binary quadratic form together with the ground-field square class of a nonzero diagonal coefficient. Independent choices of the two signs give only the two globally opposite lifts of the third fiber, up to scaling \(C\), so there is no \(2^{15}\) sign search.
+
+The six coefficients can also be recovered by interpolation on the two closed fibers. At a root \(y\) of \(A_0\), the value \(G(y)/B_0(y)^2\) must equal \(\gamma_1 y+\gamma_0\), and at a root of \(B_0\), \(G(y)/A_0(y)^2\) must equal \(\alpha_1 y+\alpha_0\). Two evaluations determine each line, and the five remaining evaluations on each fiber test it. If both lines pass, subtraction of their contributions makes the residual divisible by \(A_0B_0\). The quotient must have degree at most one, giving \(\beta_1Y+\beta_0\). This gives a direct field-arithmetic test of a support choice without constructing an evaluation matrix.
+
+The quotient criterion covers the case of two antipodally closed 14-point fibers only. No complete quotient census is claimed.
+
+## A five-column quotient rank test for arbitrary supports
+
+The same quotient also yields a necessary condition when neither 14-point fiber is closed. For any prescribed support \(S\subseteq\mu_{64}\), put
+
+\[
+R_S(Y)=\prod_{x\in S}(Y-x^2),\qquad
+J_S(Y)=\prod_{\{x,-x\}\subseteq S}(Y-x^2),
+\]
+
+where the second product counts each antipodal pair once. Thus \(R_S\) retains multiplicities, and \(J_S\) identifies the double roots. For disjoint fibers \(A,B,C\), the three \(J_S\) have disjoint roots.
+
+Let \(N(F)=F(X)F(-X)\), regarded as a polynomial in \(Y=X^2\). If a reduced degree-15 map realizes the profile with \(P\) zero on \(A\), \(Q\) zero on \(B\), and \(P-Q\) zero on \(C\), then
+
+\[
+p=N(P)=R_A(u_0+u_1Y),\qquad
+q=N(Q)=R_B(v_0+v_1Y),\qquad
+r=N(P-Q)=wR_C.
+\]
+
+Here \(w\ne0\) since \(P-Q\) is a nonzero scalar times the monic degree-15 locator of \(C\). In fact \(-w\) must be a nonzero square, because the antipodal norm of a monic polynomial of degree 15 has leading coefficient \(-1\). Each defect norm \(u_0+u_1Y\) or \(v_0+v_1Y\) has square constant coefficient and negative-square linear coefficient, allowing zero coefficients.
+
+At a root of \(J_A\) both antipodal values of \(P\) are zero, so \(q=r\). At a root of \(J_B\) the analogous equation is \(p=r\). At a root of \(J_C\) both antipodal evaluations of \(P\) agree with \(Q\), so \(p=q\). These equations give a homogeneous matrix in the five coordinates \((u_0,u_1,v_0,v_1,w)\). The rows at \(y\) are
+
+\[
+\begin{array}{c|ccccc}
+J_A &0&0&R_B(y)&yR_B(y)&-R_C(y)\\
+J_B &R_A(y)&yR_A(y)&0&0&-R_C(y)\\
+J_C &R_A(y)&yR_A(y)&-R_B(y)&-yR_B(y)&0 .
+\end{array}
+\]
+
+Rank five excludes the squared support profile over \(K\). Even at lower rank, the kernel must contain a vector with \(w\ne0\) and with the stated square classes. This test is invariant under changing the lift of any single occupied point in a pair, so it can exclude all sign completions of a profile at once.
+
+### A reduced-degree test on the surviving kernel
+
+Put \(J=J_AJ_BJ_C\) and \(h=\deg J\). For any realization, the norm discriminant satisfies
+
+\[
+(p+q-r)^2-4pq = Y J(Y)^2 W(Y)^2
+\]
+
+for a nonzero \(W\in K[Y]\) of degree at most \(14-h\). Indeed, \(p+q-r=P(X)Q(-X)+P(-X)Q(X)\), so the left side equals the square of \(P(X)Q(-X)-P(-X)Q(X)\). This determinant is odd and has degree at most \(29\) in \(X\). On each monochromatic antipodal pair it vanishes at both points, hence it has the form \(XJ(X^2)W(X^2)\). It is nonzero because otherwise \(P/Q\) belongs to \(K(X^2)\), and a nonconstant rational map in \(X^2\) has even degree.
+
+For \(h=14\) the quotient by \(YJ^2\) must therefore be a nonzero constant square. For \(h=13\) it must be a nonzero square of degree at most two. This gives a second filter using the small remaining degree after all monochromatic pairs are factored out. When the five-column kernel is one-dimensional, a single candidate discriminant up to square scaling suffices for this second test. These are necessary filters. A support that passes still requires reconstruction and verification of the signed fibers.
+
+### Exact reconstruction when the kernel is one-dimensional
+
+Suppose the quotient matrix has rank four. If its kernel has \(w=0\), the profile is impossible. Otherwise normalize its unique kernel line by \(w=-1\), which is the normalization of any realizing pair with \(P-Q\) monic. This normalization is achieved by scaling both original polynomials by the inverse of the leading coefficient of \(P-Q\).
+
+Let \(T=p+q-r\). Reject \(q=0\) or failure of the nonzero square test. If the test passes, choose either square root \(W\) in the ground field polynomial ring and form
+
+\[
+f(X)=\frac{T(X^2)+XJ(X^2)W(X^2)}{2q(X^2)}.
+\]
+
+Reduce the numerator and denominator by their polynomial gcd before examining the fibers. Any realization with the specified squared fibers is either this rational function or \(f(-X)\). Indeed, for an actual pair \(P,Q\) the trace of \(P/Q\) under \(X\mapsto -X\) is \(T/q\), and its norm is \(p/q\). Hence it solves the quadratic
+
+\[
+q Z^2-TZ+p=0
+\]
+
+over \(K(X)\), whose two roots are exactly the displayed function and its antipodal transform. There are exactly two roots since the norm discriminant is nonzero.
+
+Conversely, evaluate the reduced candidate on the 64-point grid, counting poles projectively, and check its degree and the three squared supports with multiplicity. If these checks pass it realizes the quotient profile. The other root has exactly the same squared supports. If a particular signed support was prescribed, compare that support with the two antipodal lifts explicitly. Thus rank four gives a complete quotient decision with one gcd and one grid scan after the square test. Reconstruction is required because the norm ratios alone can cancel common factors or allow a pair of opposed orders at the two lifts of a quotient point.
+
+## When the support forces at most one normalized norm candidate
+
+Set \(h_S=\deg J_S\). In the normalized equations \(w=-1\), subtracting two solutions leaves a homogeneous system for differences \(U,V\) of the affine defect norms:
+
+\[
+V|_{J_A}=0,\qquad U|_{J_B}=0,\qquad
+(R_AU-R_BV)|_{J_C}=0.
+\]
+
+All the factors used in dividing these equations are nonzero: a monochromatic pair consists of both lifts of its quotient point, so neither of the other colors meets that quotient point.
+
+If \(h_A\ge2\), the first equation forces \(V=0\). Then \(U\) vanishes at the \(h_B+h_C\) distinct points of \(J_B\) and \(J_C\). In this case the normalized homogeneous nullity is exactly \(\max(0,2-h_B-h_C)\). Interchanging \(A,B\) gives the analogous result if \(h_B\ge2\).
+
+**Consequently every squared profile with at least ten monochromatic pairs has at most one normalized candidate**, since each color contributes at most seven. In fact at least one of \(A,B\) contributes at least two pairs, and the other two colors combined contribute at least three. In matrix terms, on this regime the four columns for \(u_0,u_1,v_0,v_1\) have full column rank. Rank five of the full matrix rules out the profile, while rank four permits the exact reconstruction above. A search over norm coefficients is unnecessary in this entire regime.
+
+For the borderline pattern \(h_A=h_B=1\), denote the unique roots by \(a_*,b_*\). Then \(U=u(Y-b_*)\) and \(V=v(Y-a_*)\). If \(h_C>0\), the normalized homogeneous system has nonzero nullity exactly when
+
+\[
+y\longmapsto
+\frac{R_A(y)(y-b_*)}{R_B(y)(y-a_*)}
+\]
+
+is constant on \(J_C\). This follows by dividing the last homogeneous equation, as all four factors are nonzero there. In particular any two different values force uniqueness, including when nine monochromatic pairs are distributed as \((1,1,7)\). When the ratio is constant the nullity is one, so even this exceptional search has only one affine parameter.
+
+The reduction has not yet been run as a census or formalized in Lean.
+
+## Thirty-two further quotient tests from reflections
+
+Let \(a\in\mu_{64}\) have odd exponent with respect to a generator. The involution \(\sigma(X)=a/X\) has no fixed point on the grid, because \(x^2=a\) has no solution in \(\mu_{64}\). Its 32 grid pairs have distinct quotient coordinates \(Y=x+a/x\). The two points above a quotient coordinate are determined by \(X^2-YX+a=0\). There are 32 choices of \(a\), in addition to the antipodal involution.
+
+For each such quotient, define \(R_S(Y)\) by the product of \(Y-(x+a/x)\) over the prescribed points \(x\in S\), retaining multiplicities. Define \(J_S\) by the same product over monochromatic pairs, counting each pair once. The same five-column rank test applies. In place of the antipodal norm, use \(N_\sigma(F)=F(X)F(a/X)\). The elementary identities
+
+\[
+(X-x)(a/X-x)=-x\big(Y-(x+a/x)\big),\qquad
+(c+dX)(c+da/X)=c^2+ad^2+cdY
+\]
+
+show that \(p=N_\sigma(P)\), \(q=N_\sigma(Q)\), and \(r=N_\sigma(P-Q)\) again have the forms \(R_A\) times an affine polynomial, \(R_B\) times an affine polynomial, and \(wR_C\) with \(w\ne0\). The nonzero constants attached to the monic locators are absorbed into the coefficients. On each monochromatic pair the corresponding norm comparison is exactly the same as for the antipodal quotient.
+
+The discriminant now satisfies
+
+\[
+(p+q-r)^2-4pq=(Y^2-4a)J(Y)^2W(Y)^2,
+\qquad \deg W\le14-\deg J,
+\]
+
+with \(W\ne0\) and \(J=J_AJ_BJ_C\). The cross product \(P(X)Q(a/X)-P(a/X)Q(X)\) is an antisymmetric Laurent polynomial whose exponents lie between \(-15\) and \(15\). Each \(X^j-(a/X)^j\), for \(1\le j\le15\), is \(X-a/X\) times a polynomial of degree \(j-1\) in \(Y\), by the two-term-root power recurrence. Thus the cross product is \(X-a/X\) times a polynomial in \(Y\) of degree at most \(14\). At every monochromatic grid pair the cross product vanishes, and \(X-a/X\ne0\) there. Factoring \(J\) gives the bound. The cross product cannot be identically zero, since an invariant rational function belongs to \(K(X+a/X)\) and has even degree.
+
+If the kernel line has \(w\ne0\), use any representative of it. The discriminant square condition after division by \((Y^2-4a)J^2\) is invariant under scaling that representative. On passage, the two candidate rational functions are
+
+\[
+\frac{p+q-r\ \pm\ (X-a/X)J W}{2q},
+\]
+
+with all quotient polynomials evaluated at \(Y=X+a/X\). The two signs are related by \(\sigma\), and reduction and grid evaluation give the same exact check as in the antipodal case. This construction needs no assumption that the coefficient \(w\) on this quotient is minus a square. The missing scalar \(\prod_{x\in C}(-x)\) depends on the lifts, but all candidate ratios are independent of overall scaling.
+
+One failed quotient test suffices to exclude a signed support, even though the reflection partitions themselves are different. As a counting check, summing the number of monochromatic pairs over the 32 reflections gives \(\sum_S |S_{\rm even}|\,|S_{\rm odd}|\) for \(S\in\{A,B,C\}\), where parity refers to generator exponent. Each same-color pair with opposite exponent parities occurs once, for \(a\) equal to the product of its points. No census across these partitions has yet been run.
+
+### Reflections with fixed grid points
+
+The other 32 reflections have even exponent \(a\) and each has two singleton orbits at \(x^2=a\), in addition to its 31 pairs. The norm-polynomial formulas are unchanged. Each occupied singleton supplies the same linear row as a monochromatic pair of its color. At a fixed point of \(A\), for example, \(P(x)=0\) gives \(q=(Q(x))^2=(P(x)-Q(x))^2=r\).
+
+Use the singleton rows in the linear system, but leave their quotient coordinates out of \(J\) in the discriminant test. The factor \(Y^2-4a\) already accounts for the obligatory zero of the odd cross product at these two ramified coordinates. Dividing by an additional \(J^2\) there would impose an unproved multiplicity condition. Thus the proof provides 65 rank tests in total including the antipodal quotient.
+
+Summing the linear row count over the 64 reflections gives \(\sum_S \binom{|S|}{2}+|S|\) for the three colors. Every unordered same-color pair \(x,z\) appears at precisely the reflection with \(a=xz\), and every occupied singleton \(x\) appears once, at \(a=x^2\). For \((14,14,15)\) this is 330 rows in total. The count alone does not ensure rank five on one reflection.
+
+[Project cubic-benefit report](https://github.com/SlopDotCash/proximityprize/blob/main/docs/research/proximity-gap/surveys/2026-11-29-cubic-benefit-char0.md)
