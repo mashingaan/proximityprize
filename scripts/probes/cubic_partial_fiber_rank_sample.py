@@ -390,6 +390,11 @@ def cyclotomic_signed_fibers(a_support, b_support, c_support):
 
 
 def main():
+    # The balanced periodic word remains completable after removing one A and one B.
+    periodic = [set(range(i, 45, 3)) for i in range(3)]
+    partial = (periodic[0] - {0}, periodic[1] - {1}, periodic[2])
+    assert cyclic_gap_parity(*partial)
+    assert cyclic_gap_parity(*({-j % 64 for j in support} for support in partial))
     assert cyclotomic_mul(cyclotomic_root(31), cyclotomic_root(1)) == cyclotomic_root(32)
     assert cyclotomic_mul(cyclotomic_root(63), cyclotomic_root(1)) == cyclotomic_root(0)
     modular_survivors = {}
@@ -446,9 +451,19 @@ def main():
 
     for label, survivors in modular_survivors.items():
         a, b = support_pairs[label]
-        parity_survivors = [c for c in sorted(survivors) if cyclic_gap_parity(a, b, c)]
+        parity_survivors = []
+        for c in sorted(survivors):
+            for multiplier in range(1, 32, 2):
+                conjugate = [{multiplier * i % 64 for i in support} for support in (a, b, c)]
+                if not cyclic_gap_parity(*conjugate):
+                    break
+            else:
+                parity_survivors.append(c)
         verified = [c for c in parity_survivors if cyclotomic_signed_fibers(a, b, set(c))]
-        print(f"fixed_pair={label} char_zero_rank_candidates={len(survivors)} verified={verified}")
+        print(
+            f"fixed_pair={label} char_zero_rank_candidates={len(survivors)} "
+            f"galois_parity_survivors={len(parity_survivors)} verified={verified}"
+        )
 
 
 if __name__ == "__main__":
