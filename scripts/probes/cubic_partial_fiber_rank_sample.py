@@ -272,6 +272,20 @@ def fixed_pair_fibers(a_support, b_support, values, p, anchor, *, rank_only=Fals
     return fibers
 
 
+def cyclic_gap_parity(a_support, b_support, c_support):
+    # Work in the cyclic word of occupied sites, independent of grid spacing.
+    word = sorted((i, color) for color, support in
+                  enumerate((a_support, b_support, c_support)) for i in support)
+    for color, allowed in enumerate(({1}, {1}, {0, 2})):
+        positions = [j for j, (_, c) in enumerate(word) if c == color]
+        successors = positions[1:] + [positions[0] + len(word)]
+        count = sum((end - start - 1) % 2 for start, end in zip(positions, successors))
+        if count not in allowed:
+            return False
+    return True
+
+
+
 def cyclotomic_root(exponent):
     exponent %= 64
     return tuple((1 if exponent < 32 else -1) if i == exponent % 32 else 0 for i in range(32))
@@ -393,7 +407,8 @@ def main():
 
     for label, survivors in modular_survivors.items():
         a, b = support_pairs[label]
-        verified = [c for c in sorted(survivors) if cyclotomic_signed_fibers(a, b, set(c))]
+        parity_survivors = [c for c in sorted(survivors) if cyclic_gap_parity(a, b, c)]
+        verified = [c for c in parity_survivors if cyclotomic_signed_fibers(a, b, set(c))]
         print(f"fixed_pair={label} char_zero_rank_candidates={len(survivors)} verified={verified}")
 
 

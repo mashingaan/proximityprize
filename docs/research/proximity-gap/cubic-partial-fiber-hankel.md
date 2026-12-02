@@ -272,6 +272,18 @@ This argument also gives one unit-circle root for each of \(U,V\). On the sites 
 
 The argument applies to the complex cyclotomic realization. It does not impose an order on the named finite fields.
 
+### At most 392 sector parity patterns for a fixed pair
+
+Fix \(A,B\). The 28 sites of their union cut the circle into 28 open sectors. Each sector lies in one \(A\)-gap and one \(B\)-gap. Make a bipartite multigraph on the 14 \(A\)-gaps and 14 \(B\)-gaps, with one edge for each sector, including sectors containing no available grid sites. Consecutive sectors share a gap because their common endpoint belongs to exactly one of \(A,B\). Every gap contains a sector, so the graph is connected. It has 28 vertices and 28 edges and therefore has a one-dimensional cycle space over \(\mathbb F_2\).
+
+Label each sector edge by the parity of the number of \(C\)-sites in it. The sum of incident labels at an \(A\)-gap must be the parity of the number of \(B\)-sites in that gap, toggled at the unique odd \(A\)-gap. The symmetric equation holds at each \(B\)-gap. Given the two exceptional gaps, this fixes the incidence equations on the sector labels. Their right-hand side has even total parity, since there are 14 sites of each color and two toggles, so the incidence equations have exactly two formal solutions. Hence every admissible \(C\) lies in at most \(14^2\cdot2=392\) parity patterns, regardless of spacing. Empty sectors force label zero, so an empty sector on the unique cycle leaves at most one pattern per exceptional pair.
+
+For a pattern \(\epsilon\), let \(m_e\) be the number of available sites in sector \(e\). Before imposing the \(C\)-gap condition, the exact number of 15-point sets for this pattern is
+\[
+[t^{15}]\prod_e\sum_{\substack{0\le j\le m_e\\j\equiv\epsilon_e\bmod2}}\binom{m_e}{j}t^j.
+\]
+Thus a zero coefficient for every pattern excludes the fixed pair even without modular arithmetic. Positive coefficients give the size of the sector-constrained search, with each subset counted at most once. The existing modular sampler applies the equivalent gap parity check directly to surviving exponent triples before their exact lifts.
+
 ### A sound modular exclusion test for characteristic zero
 
 Fix three supports by exponents, and let \(K=\mathbb Q(\zeta_{64})\). At any prime ideal over an odd prime \(p\equiv1\bmod64\), normalize a nonzero kernel vector \((U,V)\) by a coefficient of minimal valuation. The integral vector then reduces to a nonzero kernel vector for the same 15 rows on the reduced grid. The primitive root stays primitive since its 32nd power is \(-1\). The reduced grid locators are still coprime. Consequently the reduction has \(AU-BV\ne0\) by injectivity and degree exactly 15 by the distinct roots in \(C\). All 15 sites survive, even when the map itself loses degree after cancellation.
