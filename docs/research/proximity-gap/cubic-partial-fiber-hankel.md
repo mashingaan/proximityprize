@@ -262,6 +262,12 @@ then equals \(U(x)\). Sites with \(r(x)=r_0\) besides the anchor are excluded by
 
 The probe now uses the same block covering on the surviving sites and solves each candidate line by two-point interpolation. It can reject a fixed pair immediately when fewer than 15 distinct values of \(r\) occur on the available sites. The bound of two is deterministic and covers the named fields as well as characteristic zero.
 
+### A complete same-size pair search without an anchor
+
+For fixed \(A,B\), partition the 36 available sites into seven blocks, one of size six and six of size five. Every 15-point third support contains three sites in one block, since otherwise it contains at most 14 points. Every three sites of a reduced realization give independent rows, so it suffices to solve the \(\binom63+6\binom53=80\) three-row systems corresponding to triples within the blocks. No grid rotation or a priori site of \(C\) is needed. Each independent affine pair is normalized by its free coefficient. The verifier then checks its exact signed fibers.
+
+For modular exclusion the same 80 systems cover all independent affine pairs. A proportional pair is handled separately by taking each 14-site ratio level and adjoining any remaining available site to it. This implements the full rank-only test without anchoring. On the existing sampled pairs over both named fields, the workflow compares the candidates containing site 0 with the independent 31-pair projectivity search at anchor 0.
+
 ### Mixed-pair degree and intersection bounds
 
 Fix a 14-point \(A\) and a 15-point \(C\). On the 35 sites outside \(A\cup C\), consider the graph of \(C(x)/A(x)\). A missing \(B\) consists of 14 hits of an affine line \(U(x)\), since \(AU-BV=C\). Conversely, any 14 distinct hits give a locator \(B\) dividing \(AU-C\); the quotient \(V\) has degree at most one. This describes exactly the polynomial-identity candidates, and the signed-fiber verifier imposes the remaining support and coprimality conditions.

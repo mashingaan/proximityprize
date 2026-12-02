@@ -273,6 +273,57 @@ def fixed_pair_fibers(a_support, b_support, values, p, anchor, *, rank_only=Fals
     return fibers
 
 
+def unanchored_pair_fibers(a_support, b_support, values, p, *, rank_only=False):
+    """Enumerate all third fibers without prescribing a point of C."""
+    available = sorted(set(range(len(values))) - a_support - b_support)
+    ratios = {}
+    for i in available:
+        x = values[i]
+        a = prod((x - values[j]) % p for j in a_support) % p
+        b = prod((x - values[j]) % p for j in b_support) % p
+        ratios[i] = a * pow(b, -1, p) % p
+
+    fibers = set()
+    if rank_only:
+        for ratio, count in Counter(ratios.values()).items():
+            if count == 14:
+                hits = {i for i in available if ratios[i] == ratio}
+                fibers.update(tuple(sorted(hits | {i})) for i in set(available) - hits)
+    if len(set(ratios.values())) < 15:
+        return fibers
+
+    rows = {
+        i: [r, r * values[i] % p, p - 1, -values[i] % p]
+        for i, r in ratios.items()
+    }
+    seen = set()
+    for block in (available[i::7] for i in range(7)):
+        for triple in combinations(block, 3):
+            pivots = quotient_pivots([rows[i] for i in triple], p)
+            if len(pivots) != 3:
+                continue
+            solution = [int(i not in pivots) for i in range(4)]
+            for pivot in sorted(pivots, reverse=True):
+                solution[pivot] = -sum(
+                    pivots[pivot][k] * solution[k] for k in range(pivot + 1, 4)
+                ) % p
+            u0, u1, v0, v1 = solution
+            if (u0 * v1 - u1 * v0) % p == 0:
+                continue
+            key = tuple(solution)
+            if key in seen:
+                continue
+            seen.add(key)
+            hits = {
+                i for i, r in ratios.items()
+                if (r * (u0 + u1 * values[i]) - v0 - v1 * values[i]) % p == 0
+            }
+            colors = [a_support, b_support, hits]
+            if len(hits) == 15 and (rank_only or signed_fibers(colors, values, p) == colors):
+                fibers.add(tuple(sorted(hits)))
+    return fibers
+
+
 def half_turn_square_symmetry(a_support, b_support):
     """Check whether a cyclotomic symmetry preserving the pair squares to a half-turn."""
     occupied = a_support | b_support
@@ -585,6 +636,8 @@ def main():
             answers = fixed_pair_fibers(a, b, values, p, anchor=0)
             rank_candidates = fixed_pair_fibers(a, b, values, p, anchor=0, rank_only=True)
             assert answers <= rank_candidates
+            all_ranks = unanchored_pair_fibers(a, b, values, p, rank_only=True)
+            assert {c for c in all_ranks if 0 in c} == rank_candidates
             for c in rank_candidates:
                 middle = mixed_pair_middle_fibers(a, set(c), values, p)
                 assert tuple(sorted(b)) in middle
