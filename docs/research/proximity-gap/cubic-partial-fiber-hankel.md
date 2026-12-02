@@ -272,4 +272,14 @@ This argument also gives one unit-circle root for each of \(U,V\). On the sites 
 
 The argument applies to the complex cyclotomic realization. It does not impose an order on the named finite fields.
 
+### A sound modular exclusion test for characteristic zero
+
+Fix three supports by exponents, and let \(K=\mathbb Q(\zeta_{64})\). At any prime ideal over an odd prime \(p\equiv1\bmod64\), normalize a nonzero kernel vector \((U,V)\) by a coefficient of minimal valuation. The integral vector then reduces to a nonzero kernel vector for the same 15 rows on the reduced grid. The primitive root stays primitive since its 32nd power is \(-1\). The reduced grid locators are still coprime. Consequently the reduction has \(AU-BV\ne0\) by injectivity and degree exactly 15 by the distinct roots in \(C\). All 15 sites survive, even when the map itself loses degree after cancellation.
+
+If the reduced \(U,V\) are independent, every row hit is detected by the projectivity search. For the modular test, keep the 15-point root set without requiring the first two fibers to remain exact, since new grid roots of \(U\) or \(V\) may enlarge those fibers after reduction.
+
+If the reduced \(U,V\) are dependent, neither can vanish identically, since the 15 available sites are disjoint from \(A,B\). Then \(V=\lambda U\), and \(AU-BV=U(A-\lambda B)\). Degree 15 forces \(U\) to be linear and \(A-\lambda B\) to have degree 14. The 15 distinct available roots consist precisely of the 14 sites with \(A/B=\lambda\) and one additional site. Thus the rank-only search also emits all anchored extensions of any 14-site ratio level. Smaller levels cannot contribute, and no level can contain more than 14 sites by the polynomial root bound.
+
+A characteristic-zero witness must occur in the rank-only candidate intersection for every tested split prime, comparing supports by their exponents. An empty intersection excludes the fixed pair in characteristic zero. The same test applies to a normalized anchor by rotating the grid first. A nonempty intersection still requires an exact lift.
+
 [Project cubic-benefit report](https://github.com/SlopDotCash/proximityprize/blob/main/docs/research/proximity-gap/surveys/2026-11-29-cubic-benefit-char0.md)

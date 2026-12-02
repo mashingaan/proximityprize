@@ -220,7 +220,7 @@ def sample(p, tests, values, doubles):
     return counts, exact
 
 
-def fixed_pair_fibers(a_support, b_support, values, p, anchor):
+def fixed_pair_fibers(a_support, b_support, values, p, anchor, *, rank_only=False):
     """Search all third fibers of size 15 containing a prescribed grid point."""
     available = sorted(set(range(len(values))) - a_support - b_support)
     if anchor not in available:
@@ -231,8 +231,16 @@ def fixed_pair_fibers(a_support, b_support, values, p, anchor):
         a = prod((x - values[j]) % p for j in a_support) % p
         b = prod((x - values[j]) % p for j in b_support) % p
         ratios[i] = a * pow(b, -1, p) % p
+    fibers = set()
+    if rank_only:
+        for ratio, count in Counter(ratios.values()).items():
+            if count != 14:
+                continue
+            hits = {i for i, r in ratios.items() if r == ratio}
+            extra_sites = set(available) - hits if anchor in hits else {anchor}
+            fibers.update(tuple(sorted(hits | {i})) for i in extra_sites)
     if len(set(ratios.values())) < 15:
-        return set()
+        return fibers
 
     x0 = values[anchor]
     r0 = ratios[anchor]
@@ -241,10 +249,9 @@ def fixed_pair_fibers(a_support, b_support, values, p, anchor):
         for i, r in ratios.items() if r != r0
     }
     if len(heights) < 14:
-        return set()
+        return fibers
 
     seen = set()
-    fibers = set()
     # The 14 non-anchor roots must put two points in one of 13 blocks.
     remaining = list(heights)
     blocks = [remaining[i::13] for i in range(13)]
@@ -260,12 +267,13 @@ def fixed_pair_fibers(a_support, b_support, values, p, anchor):
             if (slope * values[k] + intercept) % p == height
         )
         colors = [a_support, b_support, c_support]
-        if len(c_support) == 15 and signed_fibers(colors, values, p) == colors:
+        if len(c_support) == 15 and (rank_only or signed_fibers(colors, values, p) == colors):
             fibers.add(tuple(sorted(c_support)))
     return fibers
 
 
 def main():
+    modular_survivors = {}
     for p in PRIMES:
         values = grid(p)
         tests = list(partitions(values, p))
@@ -305,7 +313,17 @@ def main():
              set(range(8, 15)) | set(range(40, 47))),
         ):
             answers = fixed_pair_fibers(a, b, values, p, anchor=0)
-            print(f"p={p} fixed_pair={label} anchored_third_fibers={sorted(answers)}")
+            rank_candidates = fixed_pair_fibers(a, b, values, p, anchor=0, rank_only=True)
+            assert answers <= rank_candidates
+            modular_survivors.setdefault(label, rank_candidates.copy()).intersection_update(rank_candidates)
+            print(
+                f"p={p} fixed_pair={label} anchored_third_fibers={sorted(answers)} "
+                f"rank_candidates={len(rank_candidates)}"
+            )
+
+
+    for label, survivors in modular_survivors.items():
+        print(f"fixed_pair={label} char_zero_rank_candidates={len(survivors)}")
 
 
 if __name__ == "__main__":
