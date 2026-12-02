@@ -4,6 +4,7 @@ Author: Mikhail Izhutkin (@mashingaan)
 """
 
 from collections import Counter
+from itertools import combinations
 from math import prod
 from random import Random
 
@@ -219,6 +220,41 @@ def sample(p, tests, values, doubles):
     return counts, exact
 
 
+def fixed_pair_fibers(a_support, b_support, values, p, anchor):
+    """Search all third fibers of size 15 containing a prescribed grid point."""
+    available = sorted(set(range(len(values))) - a_support - b_support)
+    if anchor not in available:
+        raise ValueError("The third-fiber anchor must lie outside the first two fibers")
+    rows = {}
+    for i in available:
+        x = values[i]
+        a = prod((x - values[j]) % p for j in a_support) % p
+        b = prod((x - values[j]) % p for j in b_support) % p
+        rows[i] = [a, x * a % p, -b % p, -x * b % p]
+    seen = set()
+    fibers = set()
+    for i, j in combinations((i for i in available if i != anchor), 2):
+        pivots = quotient_pivots([rows[anchor], rows[i], rows[j]], p)
+        if len(pivots) != 3:
+            continue
+        solution = [int(i not in pivots) for i in range(4)]
+        for pivot in sorted(pivots, reverse=True):
+            solution[pivot] = -sum(
+                pivots[pivot][k] * solution[k] for k in range(pivot + 1, 4)
+            ) % p
+        key = tuple(solution)
+        if key in seen:
+            continue
+        seen.add(key)
+        c_support = {
+            k for k in available if sum(a * b for a, b in zip(rows[k], solution)) % p == 0
+        }
+        colors = [a_support, b_support, c_support]
+        if len(c_support) == 15 and signed_fibers(colors, values, p) == colors:
+            fibers.add(tuple(sorted(c_support)))
+    return fibers
+
+
 def main():
     for p in PRIMES:
         values = grid(p)
@@ -252,6 +288,14 @@ def main():
                 f"surviving_unique={sum(n for (a, r, _, u, d), n in counts.items() if u and not (a or r or d))} "
                 f"exact_signed={exact}"
             )
+        pair = Random(860).sample(range(1, 64), 28)
+        for label, a, b in (
+            ("random", set(pair[:14]), set(pair[14:])),
+            ("closed", set(range(1, 8)) | set(range(33, 40)),
+             set(range(8, 15)) | set(range(40, 47))),
+        ):
+            answers = fixed_pair_fibers(a, b, values, p, anchor=0)
+            print(f"p={p} fixed_pair={label} anchored_third_fibers={sorted(answers)}")
 
 
 if __name__ == "__main__":

@@ -233,4 +233,13 @@ The full third fiber allows normalization \(P-Q=C\), with \(C\) monic. At two di
 
 The verifier then checks \(AU-BV=C\) and checks the exact three supports on all 64 grid points. The polynomial identity follows from the evaluations because both sides have degree at most 15. It also checks that at least one slope is nonzero and that there is no common grid root of \(AU,BV\). Outside the grid a common root would have to be a common root of both affine factors, so that last possibility is checked by the \(2\times2\) coefficient determinant when both slopes are nonzero. This gives a complete field-arithmetic check of any fully specified signed support, independent of all the norm matrices. It does not enumerate the remaining signed supports. The sample uses this procedure to verify whether any sampled signed support is a witness and to check that a witness is never excluded by a quotient filter.
 
+### Enumerating the third fiber from three anchors
+
+Fix disjoint 14-point supports \(A,B\). On the 36 available points \(x\) form the row
+\((A(x), xA(x),-B(x),-xB(x))\). For any actual 15-point third fiber, these 15 rows have rank exactly three. To prove this, consider the space of pairs of affine polynomials \((U,V)\) annihilating the rows. The map \((U,V)\mapsto AU-BV\) sends this space into the one-dimensional space of multiples of \(C\) of degree at most 15. The map is injective: if \(AU=BV\), coprimality of \(A,B\) implies \(B\mid U\), hence \(U=0\) and \(V=0\). As a realization gives a nonzero pair, the kernel of the rows has dimension one.
+
+Every available row is nonzero. Therefore any prescribed point of the third fiber extends to a three-row basis using two other points of that fiber. Enumerating all such anchor triples, solving each rank-three system and counting all zeros of the resulting \(AU-BV\) on the grid is exhaustive for \(C\) at fixed \(A,B\). The independent signed-fiber verifier discards improper candidates. A rank-three kernel vector is normalized by setting its sole free coordinate to one, so duplicate candidates can be removed before the grid scan.
+
+For a global existence search one may rotate the grid to put a point of \(C\) at \(1\), and then restrict \(A,B\) to avoid \(1\). This reduces each fixed-pair search to \(\binom{35}{2}=595\) candidate systems, independently of the size of the third-fiber support space. The probe implements this anchored search for two fixed pairs on each named field. It does not enumerate all \(A,B\). No hosted results are available yet.
+
 [Project cubic-benefit report](https://github.com/SlopDotCash/proximityprize/blob/main/docs/research/proximity-gap/surveys/2026-11-29-cubic-benefit-char0.md)
