@@ -3,12 +3,14 @@ Copyright (c) 2026 Mikhail Izhutkin. All rights reserved.
 Released under both MIT and Apache-2.0 licenses as described in LICENSE-MIT and LICENSE.
 Authors: Mikhail Izhutkin (mashingaan)
 -/
+import ArkLib.Research.ProximityGap.Frontier._IncidenceCanonicalConstant
 import ArkLib.Research.ProximityGap.Frontier._IncidenceTripleMass
 import ArkLib.Research.ProximityGap.Frontier._PairUnionMomentMean
 import ArkLib.Research.ProximityGap.Frontier._RichPencilDisjoint
 import ArkLib.Research.ProximityGap.Frontier._IncidenceConstantLineCap
 import ArkLib.Research.ProximityGap.Frontier._IncidenceDistinctTripleMoment
 import CompPoly.ToMathlib.Polynomial.Roots
+import Mathlib.FieldTheory.RatFunc.Basic
 import Mathlib.Tactic
 import Mathlib.LinearAlgebra.Lagrange
 
@@ -2848,6 +2850,128 @@ theorem first_sponsor_locator_excludes_polynomial_bad_family {I X F K : Type}
     simpa only [A, compl_compl] using h
   · exact first_sponsor_distinct_agreement_lower_of_error_budget E hb hn hE
 
+open ProximityGap ProximityGap.SpikeFloor Code
+open scoped NNReal ENNReal
+
+/-- Select a canonical family and replace the witness sets by exact error sets. -/
+theorem first_sponsor_locator_badScalars_card_le {F : Type}
+    [Field F] [Fintype F] [DecidableEq F] [NeZero (1073741824 : ℕ)]
+    (dom : Fin 1073741824 ↪ F) {δ : ℝ≥0}
+    (hδ : δ * (1073741824 : ℝ≥0) < 223512375) (u v : Fin 1073741824 → F) :
+    (Finset.univ.filter fun γ : F =>
+      mcaEvent (rsCode dom 536870912 : Set (Fin 1073741824 → F)) δ u v γ).card ≤
+      1073741824 := by
+  classical
+  by_contra hgt
+  push Not at hgt
+  let C := rsCode dom 536870912
+  obtain ⟨B, hBsub, hBcard⟩ := Finset.exists_subset_card_eq
+    (s := Finset.univ.filter fun γ : F => mcaEvent (C : Set _) δ u v γ)
+    (n := 1073741825) (by omega)
+  let gamma : Fin 1073741825 ↪ F :=
+    ⟨fun i => (B.equivFin.symm (Fin.cast hBcard.symm i) : F), by
+      intro i j hij
+      exact Fin.cast_injective _ (B.equivFin.symm.injective (Subtype.val_injective hij))⟩
+  have hbad (i : Fin 1073741825) : mcaEvent (C : Set _) δ u v (gamma i) :=
+    (Finset.mem_filter.mp (hBsub (B.equivFin.symm (Fin.cast hBcard.symm i)).2)).2
+  choose T hTsz hex hno using hbad
+  choose head hheadC hag using hex
+  have hpoly (i : Fin 1073741825) : ∃ p : Polynomial F, p.degree < 536870912 ∧
+      head i = fun x => p.eval (dom x) := hheadC i
+  choose w hwdeg hweq using hpoly
+  let E : Fin 1073741825 → Finset (Fin 1073741824) :=
+    fun i => Finset.univ.filter fun x => (w i).eval (dom x) ≠ u x + gamma i * v x
+  have hexact (i : Fin 1073741825) (x : Fin 1073741824) :
+      x ∈ E i ↔ (w i).eval (dom x) ≠ u x + gamma i * v x := by simp [E]
+  have hsub (i : Fin 1073741825) : E i ⊆ (T i)ᶜ := by
+    intro x hx
+    apply Finset.mem_compl.mpr
+    intro hT
+    exact (hexact i x).mp hx (by
+      have h := hag i x hT
+      simpa only [hweq i, smul_eq_mul] using h)
+  have hE (i : Fin 1073741825) : (E i).card ≤ 223512374 := by
+    have hc : (T i)ᶜ.card ≤ 223512374 := by
+      simpa using
+        (witness_compl_card_le (j := 223512375) (by simpa using hδ) (hTsz i))
+    exact (Finset.card_le_card (hsub i)).trans hc
+  refine first_sponsor_locator_excludes_polynomial_bad_family
+    (algebraMap (Polynomial F) (RatFunc F)) (RatFunc.algebraMap_injective F) dom
+    C u v gamma w E (by simp) (by simp) ?_ ?_ hE hexact ?_ ?_
+  · intro i
+    by_cases hz : w i = 0
+    · simp [hz]
+    · have h := (Polynomial.natDegree_lt_iff_degree_lt hz).2 (hwdeg i)
+      omega
+  · intro i
+    rw [← hweq i]
+    exact hheadC i
+  · rintro i ⟨U, hU, V, hV, hUV⟩
+    refine hno i ⟨U, hU, V, hV, ?_⟩
+    intro x hx
+    exact hUV x (fun he => (Finset.mem_compl.mp (hsub i he)) hx)
+  · intro y hy B hB hzero
+    exact rsCode_noWeightLE dom (k := 536870912) (m := 536870912) (by norm_num)
+      y hy ⟨B, by omega, hzero⟩
+
+open ProximityGap.Ownership ProximityGap.MCAThresholdLedger
+open ArkLib.ProximityGap.Frontier.PrizeShapeRateHalfBracket
+private abbrev locatorSponsorP := ArkLib.ProximityGap.PrizeShapePrimeP30.P
+private abbrev locatorSponsorG := ArkLib.ProximityGap.PrizeShapePrimeP30.g
+private instance locatorSponsorPrime : Fact locatorSponsorP.Prime :=
+  ⟨ArkLib.ProximityGap.PrizeShapePrimeP30.prime_P⟩
+
+set_option maxRecDepth 4096 in
+theorem firstPrime_locator_incidence :
+    ProximityGap.OpenCoreConditionalPin.WorstCaseIncidenceBounded
+      (F := ZMod locatorSponsorP) (A := ZMod locatorSponsorP)
+      (ArkLib.ProximityGap.KKH26.evalCode locatorSponsorG (2^30) (2^29-1))
+      ((223512374 : ℝ≥0)/(2^30 : ℝ≥0)) (2^30) := by
+  classical
+  letI : NeZero (2^30 : ℕ) := ⟨by norm_num⟩
+  let dom : Fin (2^30) ↪ ZMod locatorSponsorP :=
+    smoothDom locatorSponsorG (2^30) ArkLib.ProximityGap.PrizeShapePrimeP30.orderOf_g
+  have hcode : ArkLib.ProximityGap.KKH26.evalCode locatorSponsorG (2^30) (2^29-1) =
+      ((rsCode dom (2^29) : Submodule (ZMod locatorSponsorP)
+        (Fin (2^30) → ZMod locatorSponsorP)) : Set (Fin (2^30) → ZMod locatorSponsorP)) := by
+    exact evalCode_pred_eq_rsCode (k := 2 ^ 29)
+      ArkLib.ProximityGap.PrizeShapePrimeP30.orderOf_g (by norm_num)
+  intro u
+  rw [hcode]
+  exact first_sponsor_locator_badScalars_card_le dom (by norm_num) (u 0) (u 1)
+
+set_option maxRecDepth 4096 in
+theorem firstPrime_locator_floor :
+    ((223512375 : ℝ≥0)/(2^30 : ℝ≥0)) ≤
+      mcaDeltaStar (F := ZMod locatorSponsorP) (A := ZMod locatorSponsorP)
+        (ArkLib.ProximityGap.KKH26.evalCode locatorSponsorG (2^30) (2^29-1))
+        (ProximityGap.epsStar : ℝ≥0∞) := by
+  classical
+  letI : NeZero (2^30 : ℕ) := ⟨by norm_num⟩
+  have hbudget : ((2^30 : ℕ) : ℝ≥0∞)/(locatorSponsorP : ℝ≥0∞) ≤
+      (ProximityGap.epsStar : ℝ≥0∞) := by
+    have hb := natCast_div_le_inv_of_mul_le (E := 2^30) (Q := 2^128)
+      (p := locatorSponsorP) (by norm_num) ArkLib.ProximityGap.PrizeShapePrimeP30.prime_P.pos
+      (by norm_num [locatorSponsorP, ArkLib.ProximityGap.PrizeShapePrimeP30.P])
+    rwa [epsStar_coe_eq_natCast_inv]
+  have hgood : epsMCA (F := ZMod locatorSponsorP) (A := ZMod locatorSponsorP)
+      (ArkLib.ProximityGap.KKH26.evalCode locatorSponsorG (2^30) (2^29-1))
+      (predecessorRadius (2^30) 223512375) ≤ (ProximityGap.epsStar : ℝ≥0∞) := by
+    have hc := ProximityGap.OpenCoreConditionalPin.epsMCA_le_of_worstCaseIncidence
+      (ArkLib.ProximityGap.KKH26.evalCode locatorSponsorG (2^30) (2^29-1))
+      ((223512374 : ℝ≥0)/(2^30 : ℝ≥0)) firstPrime_locator_incidence
+    rw [ZMod.card] at hc
+    have hpred : predecessorRadius (2^30) 223512375 =
+        ((223512374 : ℝ≥0)/(2^30 : ℝ≥0)) := by norm_num [predecessorRadius]
+    rw [hpred]
+    exact hc.trans hbudget
+  have hfloor := latticeBoundary_le_mcaDeltaStar_of_predecessor_good
+    (F := ZMod locatorSponsorP) (n := 2^30) (a := 223512375) (by norm_num) (by norm_num)
+    (ArkLib.ProximityGap.KKH26.evalCode locatorSponsorG (2^30) (2^29-1))
+    (ProximityGap.epsStar : ℝ≥0∞) hgood
+  convert hfloor using 1
+  norm_num
+
 end ProximityGap.MinimumSupportHeadPlane
 
 #print axioms ProximityGap.MinimumSupportHeadPlane.residual_on_minimum_support
@@ -2939,3 +3063,6 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_delete_three_collinear_completions
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_pair_surplus_of_polynomial_heads
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_excludes_polynomial_bad_family
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_badScalars_card_le
+#print axioms ProximityGap.MinimumSupportHeadPlane.firstPrime_locator_incidence
+#print axioms ProximityGap.MinimumSupportHeadPlane.firstPrime_locator_floor

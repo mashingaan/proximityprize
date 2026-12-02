@@ -56,7 +56,7 @@ jobs:
       - name: Check minimum support and audit axioms
         run: |
           set -o pipefail
-          ./scripts/lake-locked.sh build CompPoly.ToMathlib.Polynomial.Roots ArkLib.Research.ProximityGap.Frontier._IncidenceTripleMass ArkLib.Research.ProximityGap.Frontier._PairUnionMomentMean ArkLib.Research.ProximityGap.Frontier._RichPencilDisjoint ArkLib.Research.ProximityGap.Frontier._IncidenceConstantLineCap ArkLib.Research.ProximityGap.Frontier._IncidenceDistinctTripleMoment
+          ./scripts/lake-locked.sh build Mathlib.FieldTheory.RatFunc.Basic ArkLib.Research.ProximityGap.Frontier._IncidenceCanonicalConstant CompPoly.ToMathlib.Polynomial.Roots ArkLib.Research.ProximityGap.Frontier._IncidenceTripleMass ArkLib.Research.ProximityGap.Frontier._PairUnionMomentMean ArkLib.Research.ProximityGap.Frontier._RichPencilDisjoint ArkLib.Research.ProximityGap.Frontier._IncidenceConstantLineCap ArkLib.Research.ProximityGap.Frontier._IncidenceDistinctTripleMoment
           lake env lean ArkLib/Research/ProximityGap/Frontier/_MinimumSupportHeadPlane.lean | tee minimum-support-axioms.log
           python3 - <<'PY'
           import re
@@ -151,6 +151,10 @@ jobs:
               'locator_delete_three_exceptional_completions',
               'locator_delete_three_collinear_completions',
               'first_sponsor_pair_surplus_of_polynomial_heads',
+              'first_sponsor_locator_excludes_polynomial_bad_family',
+              'first_sponsor_locator_badScalars_card_le',
+              'firstPrime_locator_incidence',
+              'firstPrime_locator_floor',
               'locator_exception_budget_of_pair_lines',
           }
           assert len(results) == len(expected) and {name for name, _ in results} == expected
