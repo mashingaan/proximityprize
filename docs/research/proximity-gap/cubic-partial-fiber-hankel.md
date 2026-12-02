@@ -332,7 +332,7 @@ Rotate the original grid so the sole missing quotient site in the parity used by
 
 For a normalized realization let \(D(Y)=(Y^{16}-1)/(Y-1)\). The antipodal norm \(C(X)C(-X)\) equals \(-D(X^2)\). At a root \(a\) of \(A_0(Y)\), the identity \(AU-BV=C\) forces \(D(a)/B_0(a)^2\) to be the negative of the affine polynomial \(V(X)V(-X)\) evaluated at \(Y=a\). The symmetric condition holds on \(B_0\). Both necessary affine tests remain valid after reduction at the split prime 193, since the rank normalization gives a degree-15 monic \(AU-BV\) and all prescribed sites remain distinct. The tests allow proportional reduced affine factors.
 
-The antipodal census enumerates these pairs without repeats, checks the two affine conditions over \(\mathbb F_{193}\), then uses the rank-only search on any pairs that survive. In a genuine characteristic-zero realization, the third support contains exactly one point above quotient index 2. A half-turn fixes the first two supports and puts this point at grid index 2, so the final search can use that anchor. Rank candidates are filtered to have the prescribed quotient projection and pass the exact cyclotomic verifier. This is a complete decision procedure for the antipodally closed branch in characteristic zero, pending a completed run.
+The antipodal census enumerates these pairs without repeats, checks the two affine conditions over \(\mathbb F_{193}\), then uses the rank-only search on any pairs that survive. In a genuine characteristic-zero realization, the third support contains exactly one point above quotient index 2. A half-turn fixes the first two supports and puts this point at grid index 2, so the final search can use that anchor. Rank candidates are filtered to have the prescribed quotient projection and pass the exact cyclotomic verifier. This is a complete decision procedure for the antipodally closed branch in characteristic zero.
 
 ### A reverse census with only 16384 signed supports
 
@@ -341,6 +341,17 @@ The normalized antipodal case has only \(2^{14}=16384\) possible third supports 
 The same search works modulo 193. The monic third locator has 15 distinct roots and no opposite pair after reduction. Hence \(E,O\) cannot be proportional: that would factor \(C\) into an affine polynomial times an even polynomial, which can account for at most one of the specified roots unless it also contributes an opposite pair. Also \(E,O\) have no common zero on the 17 quotient sites because neither of their lifts is a root of \(C\). In consequence every level contains at most seven sites. There are at most two seven-site levels, since three would require 21 quotient sites. The reduced identities therefore identify the only possible unordered pair, even though normalization initially allowed proportional affine factors.
 
 The reverse census computes \(E/O\) using \(C(x)+C(-x)\) and \(C(x)-C(-x)\), and checks any pair recovered this way in the exact cyclotomic ring. It traverses the signed third supports directly, independently of the forward census over pairs. The workflow runs both through the same command-line entry point.
+
+### Exact arithmetic exclusion in the antipodally closed branch
+
+Two independent modular enumerations with the primitive 64th root \(11\in\mathbb F_{193}\) gave the following counts.
+
+| Enumeration | Candidates checked | Outcome |
+| --- | ---: | --- |
+| Signed third supports up to half-turn | 16384 | Every support has zero seven-site projective levels on the available quotient sites |
+| Unordered normalized support pairs | 1166880 | Zero pairs pass both affine norm conditions |
+
+The reverse calculation evaluated the monic third locator directly at \(x\) and \(-x\). The forward calculation evaluated \(D\) using \(D(1)=16\) and \(D(y)=-2/(y-1)\) on the other 16 available sites. Both used exact integer modular operations in separate JavaScript calculations. The Python entry point for the hosted workflow follows the two derivations and now asserts both expected counts. The separate calculations rule out characteristic-zero realizations in this branch. Their conclusion concerns individually antipodally closed \(A,B\), and uses a characteristic-zero Galois step before the modular enumeration.
 
 ### A sound modular exclusion test for characteristic zero
 

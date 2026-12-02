@@ -492,6 +492,7 @@ def antipodal_norm_census():
                 continue
             verified = cyclotomic_signed_fibers(a_grid, b_grid, set(c))
             print(f"normalized_pair={(a, b)} third_support={c} exact={verified}")
+    return len(survivors)
 
 
 def antipodal_signed_census():
@@ -527,6 +528,7 @@ def antipodal_signed_census():
             print(f"exact_antipodal_triple={(sorted(a), sorted(b), sorted(c))}")
     assert checked == 16384
     print(f"p={p} signed_third_supports={checked} modular_survivors={survivors} exact={verified}")
+    return survivors
 
 
 def main():
@@ -625,7 +627,8 @@ def main():
 
 if __name__ == "__main__":
     if "--antipodal-census" in sys.argv[1:]:
-        antipodal_signed_census()
-        antipodal_norm_census()
+        signed_survivors = antipodal_signed_census()
+        norm_survivors = antipodal_norm_census()
+        assert signed_survivors == norm_survivors == 0
     else:
         main()
