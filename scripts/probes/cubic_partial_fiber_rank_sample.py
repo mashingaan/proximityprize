@@ -582,6 +582,59 @@ def antipodal_signed_census():
     return survivors
 
 
+def half_turn_exchange_census():
+    p = 193
+    values = [pow(11, i, p) for i in range(64)]
+    assert values[32] == p - 1
+    odd = tuple(range(1, 64, 2))
+    triples = [
+        triple for block in (odd[i::6] for i in range(6))
+        for triple in combinations(block, 3)
+    ]
+    assert len(triples) == 80
+    inverse = [0] + [pow(i, -1, p) for i in range(1, p)]
+    delta = [[(x - y) % p for y in values] for x in values]
+    checked = 0
+    dependent = 0
+    independent = 0
+
+    for missing in range(2, 32, 2):
+        pairs = tuple(i for i in range(2, 32, 2) if i != missing)
+        available = odd + (0, 32, missing, missing + 32)
+        factors = {
+            j: {i: delta[j][i] * inverse[delta[j][(i + 32) % 64]] % p
+                for i in pairs + tuple(i + 32 for i in pairs)}
+            for j in available
+        }
+        for signs in product((0, 32), repeat=13):
+            a = (pairs[0],) + tuple(i + sign for i, sign in zip(pairs[1:], signs))
+            ratio = {j: prod(factors[j][i] for i in a) % p for j in available}
+            checked += 1
+            if max(Counter(ratio.values()).values()) >= 14:
+                dependent += 1
+            for i, j, k in triples:
+                ri, rj, rk = ratio[i], ratio[j], ratio[k]
+                if len({ri, rj, rk}) != 3:
+                    continue
+                hj = delta[j][i] * inverse[(rj - ri) % p] % p
+                hk = delta[k][i] * inverse[(rk - ri) % p] % p
+                slope = (hk - hj) * inverse[delta[k][j]] % p
+                intercept = (hj - slope * values[j]) % p
+                if (slope * values[i] + intercept) % p == 0:
+                    continue
+                hits = 0
+                for remaining, x in enumerate(odd, start=1):
+                    if ((ratio[x] - ri) * (slope * values[x] + intercept) - delta[x][i]) % p == 0:
+                        hits += 1
+                    if hits == 13 or hits + len(odd) - remaining < 13:
+                        break
+                if hits == 13:
+                    independent += 1
+                    break
+    print(f"p={p} normalized_exchange_pairs={checked} dependent={dependent} independent={independent}")
+    assert (checked, dependent, independent) == (122880, 0, 0)
+
+
 def main():
     quarter_a = set(range(7)) | set(range(32, 39))
     quarter_b = set(range(16, 23)) | set(range(48, 55))
@@ -679,7 +732,9 @@ def main():
 
 
 if __name__ == "__main__":
-    if "--antipodal-census" in sys.argv[1:]:
+    if "--half-turn-exchange-census" in sys.argv[1:]:
+        half_turn_exchange_census()
+    elif "--antipodal-census" in sys.argv[1:]:
         signed_survivors = antipodal_signed_census()
         norm_survivors = antipodal_norm_census()
         assert signed_survivors == norm_survivors == 0

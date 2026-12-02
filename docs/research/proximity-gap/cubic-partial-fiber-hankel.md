@@ -359,6 +359,16 @@ Two independent modular enumerations with the primitive 64th root \(11\in\mathbb
 
 The reverse calculation evaluated the monic third locator directly at \(x\) and \(-x\). The forward calculation evaluated \(D\) using \(D(1)=16\) and \(D(y)=-2/(y-1)\) on the other 16 available sites. Both used exact integer modular operations in separate JavaScript calculations. The Python entry point for the hosted workflow follows the two derivations and now asserts both expected counts. The separate calculations rule out characteristic-zero realizations in this branch. Their conclusion concerns individually antipodally closed \(A,B\), and uses a characteristic-zero Galois step before the modular enumeration.
 
+### Half-turn exchange within one exponent parity
+
+Suppose \(B=-A\) and \(A\cup B\) lies in a single exponent parity. Rotate that parity to even. For any third support \(C\), the sets \(C,-C\) are distinct because \(|C|=15\), and their intersection has size at most two by the projectivity agreement bound. Thus \(C\) contains at most one antipodal pair. The Galois involution of exponent 33 fixes \(A,B\), so it must send \(C\) to \(C\) or \(-C\). In the first case its odd sites come in antipodal pairs, so there are at most two odd sites. Only four even sites are available, making that case impossible. In the second case the even sites come in antipodal pairs, so \(C\) contains at least 13 odd sites.
+
+Normalize one of the two unused even quotient indices to 0 by rotation. There are then 15 choices for the other unused quotient index and \(2^{13}\) ways to orient the occupied pairs, with the lift above the first occupied index fixed by exchanging \(A,B\). This covers all pairs in the branch, allowing repetitions across normalizations.
+
+Reduce at 193. A proportional affine pair requires a ratio level of size 14 among all available sites. An independent pair matches a projectivity on at least 13 odd sites. Partition the 32 odd sites into six blocks, two of size six and four of size five. At least one of the 80 within-block triples belongs to the match. For each triple with distinct ratio values, using a site \(x_0\) in the triple and \(r_0=A(x_0)/B(x_0)\), interpolate the line \((x-x_0)/(r(x)-r_0)\) at the other two, and check its hits on the odd sites.
+
+An exact modular calculation with root \(11\) enumerated 122880 normalized pairs. Zero had a ratio level of size 14, and zero had a projectivity with 13 hits on odd sites. This rules out the entire same-parity half-turn-exchange branch in characteristic zero. The Python census reproduces the calculation and checks both zero counts.
+
 ### A sound modular exclusion test for characteristic zero
 
 Fix three supports by exponents, and let \(K=\mathbb Q(\zeta_{64})\). At any prime ideal over an odd prime \(p\equiv1\bmod64\), normalize a nonzero kernel vector \((U,V)\) by a coefficient of minimal valuation. The integral vector then reduces to a nonzero kernel vector for the same 15 rows on the reduced grid. The primitive root stays primitive since its 32nd power is \(-1\). The reduced grid locators are still coprime. Consequently the reduction has \(AU-BV\ne0\) by injectivity and degree exactly 15 by the distinct roots in \(C\). All 15 sites survive, even when the map itself loses degree after cancellation.

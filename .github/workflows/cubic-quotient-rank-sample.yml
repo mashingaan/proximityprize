@@ -7,7 +7,7 @@ permissions:
 jobs:
   sample:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,3 +15,4 @@ jobs:
           sparse-checkout-cone-mode: false
       - run: python3 scripts/probes/cubic_partial_fiber_rank_sample.py
       - run: python3 scripts/probes/cubic_partial_fiber_rank_sample.py --antipodal-census
+      - run: python3 scripts/probes/cubic_partial_fiber_rank_sample.py --half-turn-exchange-census
