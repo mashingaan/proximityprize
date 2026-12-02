@@ -14,3 +14,4 @@ jobs:
           sparse-checkout: scripts/probes/cubic_partial_fiber_rank_sample.py
           sparse-checkout-cone-mode: false
       - run: python3 scripts/probes/cubic_partial_fiber_rank_sample.py
+      - run: python3 scripts/probes/cubic_partial_fiber_rank_sample.py --antipodal-census

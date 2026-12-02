@@ -326,6 +326,14 @@ Each exponent parity contains 16 antipodal pairs, and \(C\) requires 15 of them.
 \]
 remain. The two cases have zero or one occupied antipodal pair in the parity containing \(C\). The parity is unique since the other parity has at least 13 occupied pairs. This excludes 808952327040 such pairs before any rank arithmetic. The probe also filters the actual modular survivors by the required single parity. The Galois step is specific to the characteristic-zero problem here.
 
+### A normalized census for the antipodally closed case
+
+Rotate the original grid so the sole missing quotient site in the parity used by \(C\) is \(1\) and that parity is even. This is possible because rotating \(X\) multiplies the quotient coordinate \(Y=X^2\) by a 32nd root of unity. The projection of \(C\) is now the nonidentity part of \(\mu_{16}\). Both seven-point quotient supports are disjoint subsets of \(\{1\}\cup(\mu_{32}\setminus\mu_{16})\), leaving precisely \(\binom{17}{14}\binom{14}{7}/2=1166880\) unordered pairs to check.
+
+For a normalized realization let \(D(Y)=(Y^{16}-1)/(Y-1)\). The antipodal norm \(C(X)C(-X)\) equals \(-D(X^2)\). At a root \(a\) of \(A_0(Y)\), the identity \(AU-BV=C\) forces \(D(a)/B_0(a)^2\) to be the negative of the affine polynomial \(V(X)V(-X)\) evaluated at \(Y=a\). The symmetric condition holds on \(B_0\). Both necessary affine tests remain valid after reduction at the split prime 193, since the rank normalization gives a degree-15 monic \(AU-BV\) and all prescribed sites remain distinct. The tests allow proportional reduced affine factors.
+
+The antipodal census enumerates these pairs without repeats, checks the two affine conditions over \(\mathbb F_{193}\), then uses the rank-only search on any pairs that survive. In a genuine characteristic-zero realization, the third support contains exactly one point above quotient index 2. A half-turn fixes the first two supports and puts this point at grid index 2, so the final search can use that anchor. Rank candidates are filtered to have the prescribed quotient projection and pass the exact cyclotomic verifier. This is a complete decision procedure for the antipodally closed branch in characteristic zero, pending a completed run.
+
 ### A sound modular exclusion test for characteristic zero
 
 Fix three supports by exponents, and let \(K=\mathbb Q(\zeta_{64})\). At any prime ideal over an odd prime \(p\equiv1\bmod64\), normalize a nonzero kernel vector \((U,V)\) by a coefficient of minimal valuation. The integral vector then reduces to a nonzero kernel vector for the same 15 rows on the reduced grid. The primitive root stays primitive since its 32nd power is \(-1\). The reduced grid locators are still coprime. Consequently the reduction has \(AU-BV\ne0\) by injectivity and degree exactly 15 by the distinct roots in \(C\). All 15 sites survive, even when the map itself loses degree after cancellation.

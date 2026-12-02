@@ -3,6 +3,7 @@
 Author: Mikhail Izhutkin (@mashingaan)
 """
 
+import sys
 from collections import Counter
 from itertools import combinations
 from math import prod
@@ -441,6 +442,58 @@ def cyclotomic_signed_fibers(a_support, b_support, c_support):
 
 
 
+def antipodal_norm_census():
+    p = 193
+    values = grid(p)
+    quotient = [x * x % p for x in values[:32]]
+    universe = (0,) + tuple(range(1, 32, 2))
+    target = tuple(range(2, 32, 2))
+    norm = {
+        i: prod((quotient[i] - quotient[j]) % p for j in target) % p
+        for i in universe
+    }
+    tables = {}
+    for support in combinations(universe, 7):
+        tables[support] = {
+            i: norm[i] * pow(prod(
+                (quotient[i] - quotient[j]) % p for j in support
+            ) % p, -2, p) % p
+            for i in universe if i not in support
+        }
+
+    def affine_on(support, height):
+        first, second, *rest = support
+        dx = (quotient[second] - quotient[first]) % p
+        dy = (height[second] - height[first]) % p
+        return all(
+            (dx * (height[j] - height[first]) - dy * (quotient[j] - quotient[first])) % p == 0
+            for j in rest
+        )
+
+    checked = 0
+    survivors = []
+    for occupied in combinations(universe, 14):
+        first, *rest = occupied
+        for tail in combinations(rest, 6):
+            a = (first,) + tail
+            a_set = set(a)
+            b = tuple(i for i in occupied if i not in a_set)
+            checked += 1
+            if affine_on(a, tables[b]) and affine_on(b, tables[a]):
+                survivors.append((a, b))
+    assert checked == 1166880
+    print(f"p={p} normalized_antipodal_pairs={checked} norm_survivors={len(survivors)}")
+    for a, b in survivors:
+        a_grid = set(a) | {i + 32 for i in a}
+        b_grid = set(b) | {i + 32 for i in b}
+        candidates = fixed_pair_fibers(a_grid, b_grid, values, anchor=2, p=p, rank_only=True)
+        for c in sorted(candidates):
+            if tuple(sorted(i % 32 for i in c)) != target:
+                continue
+            verified = cyclotomic_signed_fibers(a_grid, b_grid, set(c))
+            print(f"normalized_pair={(a, b)} third_support={c} exact={verified}")
+
+
 def main():
     quarter_a = set(range(7)) | set(range(32, 39))
     quarter_b = set(range(16, 23)) | set(range(48, 55))
@@ -536,4 +589,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--antipodal-census" in sys.argv[1:]:
+        antipodal_norm_census()
+    else:
+        main()
