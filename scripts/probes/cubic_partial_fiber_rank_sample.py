@@ -24,13 +24,15 @@ def grid(p):
 
 
 def partitions(values, p):
-    yield [(j + 32) % 64 for j in range(64)], [x * x % p for x in values]
+    yield [(j + 32) % 64 for j in range(64)], [x * x % p for x in values], [0, 1]
     for k in range(64):
         partners = [(k - j) % 64 for j in range(64)]
-        yield partners, [(x + values[i]) % p for x, i in zip(values, partners)]
+        yield partners, [(x + values[i]) % p for x, i in zip(values, partners)], [
+            -4 * values[k] % p, 0, 1
+        ]
 
 
-def quotient_status(rows, p):
+def quotient_pivots(rows, p):
     pivots = {}
     for row in rows:
         for i in range(len(row)):
@@ -42,7 +44,72 @@ def quotient_status(rows, p):
                 break
             scale = row[i]
             row = [(a - scale * b) % p for a, b in zip(row, pivots[i])]
-    return len(pivots), 4 in pivots
+    return pivots
+
+
+def trim(poly):
+    while poly and poly[-1] == 0:
+        poly.pop()
+    return poly
+
+
+def multiply(left, right, p):
+    result = [0] * (len(left) + len(right) - 1)
+    for i, x in enumerate(left):
+        for j, y in enumerate(right):
+            result[i + j] = (result[i + j] + x * y) % p
+    return trim(result)
+
+
+def subtract(left, right, p, scale=1):
+    result = left + [0] * max(0, len(right) - len(left))
+    for i, value in enumerate(right):
+        result[i] = (result[i] - scale * value) % p
+    return trim(result)
+
+
+def branch_times_square(poly, branch, p):
+    if len(poly) < len(branch):
+        return False
+    remainder = poly.copy()
+    quotient = [0] * (len(poly) - len(branch) + 1)
+    for i in reversed(range(len(quotient))):
+        coefficient = remainder[i + len(branch) - 1]
+        quotient[i] = coefficient
+        for j, value in enumerate(branch):
+            remainder[i + j] = (remainder[i + j] - coefficient * value) % p
+    if any(remainder) or len(quotient) % 2 == 0:
+        return False
+    leading = quotient[-1]
+    if pow(leading, (p - 1) // 2, p) != 1:
+        return False
+    inverse = pow(leading, -1, p)
+    monic = [coefficient * inverse % p for coefficient in quotient]
+    degree = (len(monic) - 1) // 2
+    root = [0] * degree + [1]
+    half = (p + 1) // 2
+    for i in reversed(range(degree)):
+        middle = sum(root[j] * root[degree + i - j] for j in range(i + 1, degree))
+        root[i] = (monic[degree + i] - middle) * half % p
+    return multiply(root, root, p) == monic
+
+
+def discriminant_passes(pivots, colors, values, branch, p):
+    solution = [0] * 4 + [1]
+    for i in reversed(range(4)):
+        solution[i] = -sum(pivots[i][j] * solution[j] for j in range(i + 1, 5)) % p
+    locators = []
+    for support in colors:
+        locator = [1]
+        for i in sorted(support):
+            locator = multiply(locator, [-values[i] % p, 1], p)
+        locators.append(locator)
+    a = multiply(locators[0], solution[:2], p)
+    b = multiply(locators[1], solution[2:4], p)
+    # The normalized coefficient of the third fiber is one.
+    trace = subtract(subtract(a, b, p, scale=-1), locators[2], p)
+    discriminant = subtract(multiply(trace, trace, p), multiply(a, b, p), p, scale=4)
+    return branch_times_square(discriminant, branch, p)
 
 
 def quotient_rows(colors, partners, values, p):
@@ -65,13 +132,27 @@ def quotient_rows(colors, partners, values, p):
                 yield [a, y * a % p, -b % p, -y * b % p, 0]
 
 
-def trial(p, tests, colors):
-    results = [quotient_status(quotient_rows(colors, *test, p), p) for test in tests]
+def trial(p, tests, colors, check_discriminant=True):
+    results = [
+        quotient_pivots(quotient_rows(colors, partners, values, p), p)
+        for partners, values, _ in tests
+    ]
+    excluded = any(4 in pivots for pivots in results)
+    unique = [
+        (pivots, values, branch)
+        for pivots, (_, values, branch) in zip(results, tests)
+        if len(pivots) == 4 and 4 not in pivots
+    ]
+    discriminant_excluded = check_discriminant and not excluded and any(
+        not discriminant_passes(pivots, colors, values, branch, p)
+        for pivots, values, branch in unique
+    )
     return (
-        results[0][1],
-        any(excluded for _, excluded in results[1:]),
-        any(rank == 5 for rank, _ in results),
-        any(rank == 4 and not excluded for rank, excluded in results),
+        4 in results[0],
+        any(4 in pivots for pivots in results[1:]),
+        any(len(pivots) == 5 for pivots in results),
+        bool(unique),
+        discriminant_excluded,
     )
 
 
@@ -96,27 +177,29 @@ def main():
         assert len(tests) == 65
         assert all(
             partners[partners[j]] == j and values[j] == values[partners[j]]
-            for partners, values in tests for j in range(64)
+            for partners, values, _ in tests for j in range(64)
         )
-        assert sum(partners[j] == j for partners, _ in tests for j in range(64)) == 64
-        assert quotient_status([[1, 0, 0, 0, 0], [1, 0, 0, 0, 1]], p) == (2, True)
-        assert quotient_status([[1, 0, 0, 0, 1], [1, 0, 0, 0, 1]], p) == (1, False)
-        assert quotient_status([[1, 0, 0, 0, 0], [1, 0, 0, 0, 1],
-                                [0, 1, 0, 0, 1]], p) == (3, True)
+        assert sum(partners[j] == j for partners, _, _ in tests for j in range(64)) == 64
+        assert set(quotient_pivots([[1, 0, 0, 0, 0], [1, 0, 0, 0, 1]], p)) == {0, 4}
+        assert set(quotient_pivots([[1, 0, 0, 0, 1], [1, 0, 0, 0, 1]], p)) == {0}
+        assert branch_times_square([0, 4, 4, 1], [0, 1], p)
+        assert not branch_times_square([1, 4, 4, 1], [0, 1], p)
+        assert not branch_times_square([0, 5, 4, 1], [0, 1], p)
         # Three fibers of a fractional linear transform of X^8.
         known = [set(range(i, 64, 8)) for i in range(3)]
-        assert not any(trial(p, tests, known)[:2])
+        assert not any(trial(p, tests, known, check_discriminant=False)[:2])
         for doubles in (None, (4, 4, 4), (7, 7, 0)):
             rng = Random(859)
             counts = Counter(trial(p, tests, supports(rng, doubles)) for _ in range(256))
             print(
                 f"p={p} doubles={doubles} n={sum(counts.values())} "
-                f"antipodal={sum(n for (a, _, _, _), n in counts.items() if a)} "
-                f"reflection={sum(n for (_, r, _, _), n in counts.items() if r)} "
-                f"either={sum(n for (a, r, _, _), n in counts.items() if a or r)} "
-                f"rank_five={sum(n for (_, _, f, _), n in counts.items() if f)} "
-                f"lower_rank_only={sum(n for (a, r, f, _), n in counts.items() if (a or r) and not f)} "
-                f"surviving_unique={sum(n for (a, r, _, u), n in counts.items() if u and not (a or r))}"
+                f"antipodal={sum(n for (a, _, _, _, _), n in counts.items() if a)} "
+                f"reflection={sum(n for (_, r, _, _, _), n in counts.items() if r)} "
+                f"either={sum(n for (a, r, _, _, _), n in counts.items() if a or r)} "
+                f"rank_five={sum(n for (_, _, f, _, _), n in counts.items() if f)} "
+                f"lower_rank_only={sum(n for (a, r, f, _, _), n in counts.items() if (a or r) and not f)} "
+                f"discriminant_only={sum(n for (_, _, _, _, d), n in counts.items() if d)} "
+                f"surviving_unique={sum(n for (a, r, _, u, d), n in counts.items() if u and not (a or r or d))}"
             )
 
 
