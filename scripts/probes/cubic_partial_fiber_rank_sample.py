@@ -25,7 +25,7 @@ def grid(p):
 
 def partitions(values, p):
     yield [(j + 32) % 64 for j in range(64)], [x * x % p for x in values]
-    for k in range(1, 64, 2):
+    for k in range(64):
         partners = [(k - j) % 64 for j in range(64)]
         yield partners, [(x + values[i]) % p for x, i in zip(values, partners)]
 
@@ -48,7 +48,7 @@ def rank(rows, p):
 def quotient_rows(colors, partners, values, p):
     for color, support in enumerate(colors):
         for j in sorted(support):
-            if j >= partners[j] or partners[j] not in support:
+            if j > partners[j] or partners[j] not in support:
                 continue
             y = values[j]
             factors = [
@@ -88,11 +88,12 @@ def supports(rng, doubles=None):
 def main():
     for p in PRIMES:
         tests = list(partitions(grid(p), p))
-        assert len(tests) == 33
+        assert len(tests) == 65
         assert all(
-            partners[partners[j]] == j and partners[j] != j and values[j] == values[partners[j]]
+            partners[partners[j]] == j and values[j] == values[partners[j]]
             for partners, values in tests for j in range(64)
         )
+        assert sum(partners[j] == j for partners, _ in tests for j in range(64)) == 64
         # Three fibers of a fractional linear transform of X^8.
         known = [set(range(i, 64, 8)) for i in range(3)]
         assert not any(trial(p, tests, known)[:2])
