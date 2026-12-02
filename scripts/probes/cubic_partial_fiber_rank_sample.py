@@ -233,7 +233,10 @@ def fixed_pair_fibers(a_support, b_support, values, p, anchor):
         rows[i] = [a, x * a % p, -b % p, -x * b % p]
     seen = set()
     fibers = set()
-    for i, j in combinations((i for i in available if i != anchor), 2):
+    remaining = [i for i in available if i != anchor]
+    # The 14 non-anchor roots must put two points in one of 13 blocks.
+    blocks = [remaining[i::13] for i in range(13)]
+    for i, j in (pair for block in blocks for pair in combinations(block, 2)):
         pivots = quotient_pivots([rows[anchor], rows[i], rows[j]], p)
         if len(pivots) != 3:
             continue

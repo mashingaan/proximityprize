@@ -240,6 +240,14 @@ Fix disjoint 14-point supports \(A,B\). On the 36 available points \(x\) form th
 
 Every available row is nonzero. Therefore any prescribed point of the third fiber extends to a three-row basis using two other points of that fiber. Enumerating all such anchor triples, solving each rank-three system and counting all zeros of the resulting \(AU-BV\) on the grid is exhaustive for \(C\) at fixed \(A,B\). The independent signed-fiber verifier discards improper candidates. A rank-three kernel vector is normalized by setting its sole free coordinate to one, so duplicate candidates can be removed before the grid scan.
 
-For a global existence search one may rotate the grid to put a point of \(C\) at \(1\), and then restrict \(A,B\) to avoid \(1\). This reduces each fixed-pair search to \(\binom{35}{2}=595\) candidate systems, independently of the size of the third-fiber support space. The probe implements this anchored search for two fixed pairs on each named field. It does not enumerate all \(A,B\). No hosted results are available yet.
+For a global existence search one may rotate the grid to put a point of \(C\) at \(1\), and then restrict \(A,B\) to avoid \(1\). This reduces each fixed-pair search to \(\binom{35}{2}=595\) candidate systems, independently of the size of the third-fiber support space. The probe samples two fixed pairs on each named field using the refinement below. It does not enumerate all \(A,B\). No hosted results are available yet.
+
+### A 31-system search for each fixed pair
+
+In a reduced degree-15 realization the affine factors \(U,V\) are linearly independent. At least one has degree one, so dependence would give \(AU,BV\) a common linear factor. At a point of \(C\) both \(A,B\) are nonzero and \(AU=BV\). If \(U\) vanished there, \(V\) would vanish there too, contradicting independence. Thus \(A/B=V/U\) on \(C\), and these values are pairwise distinct by injectivity of the fractional linear transformation.
+
+In fact every three distinct points of \(C\) give rank three. Divide the three rows by \(B(x)\) and write \(r=A/B\). If their rank were at most two, the independent columns \(1,x\) would span the other columns \(r,xr\). Writing \(r=a+bx\) and \(xr=d+ex\) on the three points gives three distinct zeros of \(bx^2+(a-e)x-d\), forcing \(b=0\). This contradicts distinctness of the ratios. The solution \((U,V)\) supplies a nonzero kernel vector, so the rank is exactly three.
+
+After anchoring, partition the remaining 35 available sites into nine triples and four pairs. The 14 non-anchor roots occupy 13 blocks, so some within-block pair is contained in the third support. That pair and the anchor recover the realization. Only \(9\cdot3+4=31\) systems need to be solved for each fixed \(A,B\). The signed-fiber verifier still checks every recovered candidate on the whole grid.
 
 [Project cubic-benefit report](https://github.com/SlopDotCash/proximityprize/blob/main/docs/research/proximity-gap/surveys/2026-11-29-cubic-benefit-char0.md)
