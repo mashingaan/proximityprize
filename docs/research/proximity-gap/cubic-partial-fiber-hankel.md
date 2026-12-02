@@ -227,4 +227,10 @@ Write the matrix as \([M\mid b]\) with four defect-norm columns in \(M\). A nece
 
 For example, three occupied monochromatic or fixed orbits of color \(A\) already give a three-row obstruction if the three pairs \((y,R_C(y)/R_B(y))\) are not collinear. This detects a nonzero final-column pivot using only rows for a single color. The symmetric test uses \((y,R_C(y)/R_A(y))\) on color \(B\). For any reflection with at least six rows, either it has at least three rows of some color, or it has two rows of every color. In the latter case the two \(A\) rows fix the affine defect norm for \(Q\), and the two \(B\) rows fix the affine defect norm for \(P\), so any further constraint can only reject that unique normalized candidate. The total of 330 reflection rows forces at least one reflection with at least six.
 
+### Independent check when the signed support is specified
+
+The full third fiber allows normalization \(P-Q=C\), with \(C\) monic. At two distinct points of \(B\), interpolate \(U=P/A\) from \(C(x)/A(x)\). At two distinct points of \(A\), interpolate \(V=Q/B\) from \(-C(x)/B(x)\). Any realizing pair must use these two affine polynomials.
+
+The verifier then checks \(AU-BV=C\) and checks the exact three supports on all 64 grid points. The polynomial identity follows from the evaluations because both sides have degree at most 15. It also checks that at least one slope is nonzero and that there is no common grid root of \(AU,BV\). Outside the grid a common root would have to be a common root of both affine factors, so that last possibility is checked by the \(2\times2\) coefficient determinant when both slopes are nonzero. This gives a complete field-arithmetic check of any fully specified signed support, independent of all the norm matrices. It does not enumerate the remaining signed supports. The sample uses this procedure to verify whether any sampled signed support is a witness and to check that a witness is never excluded by a quotient filter.
+
 [Project cubic-benefit report](https://github.com/SlopDotCash/proximityprize/blob/main/docs/research/proximity-gap/surveys/2026-11-29-cubic-benefit-char0.md)

@@ -171,9 +171,58 @@ def supports(rng, doubles=None):
     return colors
 
 
+def signed_fibers(colors, values, p):
+    """Recover the three grid fibers, or reject the prescribed support."""
+    tables = [
+        [prod((x - values[i]) % p for i in support) % p for x in values]
+        for support in colors
+    ]
+    a, b, c = tables
+
+    def interpolate(indices, divisor, sign):
+        i, j = sorted(indices)[:2]
+        vi = sign * c[i] * pow(divisor[i], -1, p) % p
+        vj = sign * c[j] * pow(divisor[j], -1, p) % p
+        slope = (vj - vi) * pow((values[j] - values[i]) % p, -1, p) % p
+        return (vi - slope * values[i]) % p, slope
+
+    u0, u1 = interpolate(colors[1], a, 1)
+    v0, v1 = interpolate(colors[0], b, -1)
+    if not (u1 or v1) or (u1 and v1 and (u0 * v1 - u1 * v0) % p == 0):
+        return None
+    found = [set(), set(), set()]
+    for i, x in enumerate(values):
+        px = a[i] * (u0 + u1 * x) % p
+        qx = b[i] * (v0 + v1 * x) % p
+        if (px - qx) % p != c[i] or (px == qx == 0):
+            return None
+        if px == 0:
+            found[0].add(i)
+        elif qx == 0:
+            found[1].add(i)
+        elif px == qx:
+            found[2].add(i)
+    return found
+
+
+def sample(p, tests, values, doubles):
+    rng = Random(859)
+    counts = Counter()
+    exact = 0
+    for _ in range(256):
+        colors = supports(rng, doubles)
+        result = trial(p, tests, colors)
+        counts[result] += 1
+        if signed_fibers(colors, values, p) == colors:
+            assert not (result[0] or result[1] or result[4])
+            exact += 1
+    return counts, exact
+
+
 def main():
     for p in PRIMES:
-        tests = list(partitions(grid(p), p))
+        values = grid(p)
+        tests = list(partitions(values, p))
         assert len(tests) == 65
         assert all(
             partners[partners[j]] == j and values[j] == values[partners[j]]
@@ -188,9 +237,10 @@ def main():
         # Three fibers of a fractional linear transform of X^8.
         known = [set(range(i, 64, 8)) for i in range(3)]
         assert not any(trial(p, tests, known, check_discriminant=False)[:2])
+        partial = [known[0] - {0}, known[1] - {1}, known[2]]
+        assert signed_fibers(partial, values, p) == known
         for doubles in (None, (4, 4, 4), (7, 7, 0)):
-            rng = Random(859)
-            counts = Counter(trial(p, tests, supports(rng, doubles)) for _ in range(256))
+            counts, exact = sample(p, tests, values, doubles)
             print(
                 f"p={p} doubles={doubles} n={sum(counts.values())} "
                 f"antipodal={sum(n for (a, _, _, _, _), n in counts.items() if a)} "
@@ -199,7 +249,8 @@ def main():
                 f"rank_five={sum(n for (_, _, f, _, _), n in counts.items() if f)} "
                 f"lower_rank_only={sum(n for (a, r, f, _, _), n in counts.items() if (a or r) and not f)} "
                 f"discriminant_only={sum(n for (_, _, _, _, d), n in counts.items() if d)} "
-                f"surviving_unique={sum(n for (a, r, _, u, d), n in counts.items() if u and not (a or r or d))}"
+                f"surviving_unique={sum(n for (a, r, _, u, d), n in counts.items() if u and not (a or r or d))} "
+                f"exact_signed={exact}"
             )
 
 
