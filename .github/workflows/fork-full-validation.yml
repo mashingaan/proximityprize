@@ -1,0 +1,24 @@
+name: Joint support evidence
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check PR source and run both certificates
+        run: |
+          set -eux
+          test "$(git rev-parse HEAD^)" = e38b2966e5ffe409c1efa6fadb125bf0da471a60
+          git diff --exit-code HEAD^ HEAD -- scripts docs
+          python3 scripts/probes/probe_joint_matching_support.py
+          python3 scripts/probes/probe_seven_columns.py
+      - name: Check further chord and octagon bounds
+        run: |
+          python3 evidence/chord-ratio.py
+          python3 evidence/octagon-moments.py
