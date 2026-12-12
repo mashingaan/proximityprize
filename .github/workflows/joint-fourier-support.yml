@@ -1,0 +1,17 @@
+name: Joint matching support certificate
+on:
+  push:
+    branches: [ci/joint-fourier-support]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 766be43b8be841808bc64595664ad95ecef61246
+          persist-credentials: false
+      - run: python3 scripts/probes/probe_joint_matching_support.py
+      - run: python3 scripts/probes/probe_half_successor_sparse_heads.py
+      - run: python3 scripts/check-docs-integrity.py
